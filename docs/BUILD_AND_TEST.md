@@ -22,7 +22,7 @@ On Windows, run these from the project root in PowerShell with `py` or `python` 
 
 ## Native helper rebuild (only when deliberately modifying its C source)
 
-Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.130.
+Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.131.
 
 Example toolchain commands (Linux/macOS compatible shell, adjust for your Clang installation):
 
@@ -68,7 +68,7 @@ zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -W
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_arm_details_v128.wasm prototype/native_arm_details_v128.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_jump_wrist_v129.wasm prototype/native_jump_wrist_v129.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_block_mask_v130.wasm prototype/native_block_mask_v130.c
-python scripts/patch_native_player_v130.py
+python scripts/patch_native_player_v131.py
 python scripts/verify_repository.py
 python scripts/run_tests.py --full
 ```
@@ -136,6 +136,8 @@ The v.128 fixture checks all seven removed arm pixels across five poses, source 
 The v.129 fixture checks the four wrists, original reptilian heads, hidden head, mixed head, source integrity, per-frame validation and swatch donors.
 
 The v.130 fixture checks all eight original mask silhouettes, swatched colors, immutable source textures, changed clones and controls.
+
+The v.131 test executes both optional arm-copy guards taken from the current builder. The private composition routine accepts an empty managed list and uploads the transparent atlas through its existing path.
 
 ## Native tests are not gameplay tests
 

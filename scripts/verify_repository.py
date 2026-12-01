@@ -40,12 +40,13 @@ import patch_native_player_v127 as elf_arm
 import patch_native_player_v128 as arm_details
 import patch_native_player_v129 as jump_wrist
 import patch_native_player_v130 as block_mask
+import patch_native_player_v131 as hidden_body
 R=Path(__file__).resolve().parents[1]
 H=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 EXPECTED={
   'baselines/previous-v87.wasm':'0c47dc29fec0446fa5e8',
   'baselines/previous-v88.wasm':'12e3640b5f08041ed6fc',
-  'game/Build/WebGL.wasm':'7d6852a8955e7280',
+  'game/Build/WebGL.wasm':'7ea1413c76a4d8b5',
   'game/Build/WebGL.data':'4f5ca8b0a0fa4fc894ae',
 }
 for name,prefix in EXPECTED.items():
@@ -361,17 +362,27 @@ assert len(v129_bodies)==len(v128_bodies)+1
 assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v128_bodies,v129_bodies)) if a!=b]==[keyed_underlay.BUILDER]
 assert v129_bodies[-1]==tail.v89.body_from_helper(jump_wrist.HELPER)
 print('PASS v129 extends the private arm append for the two reptilian jump wrists')
-active_native=(R/'game/Build/WebGL.wasm').read_bytes()
-assert active_native==block_mask.build(v129_native)
-active_sections=dict(tail.v89.sections(active_native))
-assert active_sections.keys()==v129_sections.keys()
-assert all(active_sections[sid]==v129_sections[sid] for sid in v129_sections if sid not in (3,10))
-active_bodies=tail.v89.code_bodies(active_sections[10])
-assert len(active_bodies)==len(v129_bodies)+1
-assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v129_bodies,active_bodies)) if a!=b]==[keyed_underlay.BUILDER]
-assert active_bodies[-1]==tail.v89.body_from_helper(block_mask.HELPER)
+v130_native=block_mask.build(v129_native)
+v130_sections=dict(tail.v89.sections(v130_native))
+assert v130_sections.keys()==v129_sections.keys()
+assert all(v130_sections[sid]==v129_sections[sid] for sid in v129_sections if sid not in (3,10))
+v130_bodies=tail.v89.code_bodies(v130_sections[10])
+assert len(v130_bodies)==len(v129_bodies)+1
+assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v129_bodies,v130_bodies)) if a!=b]==[keyed_underlay.BUILDER]
+assert v130_bodies[-1]==tail.v89.body_from_helper(block_mask.HELPER)
 print('PASS v130 changes only the face mask append and adds the Block helper')
-m=json.loads((R/'game/MUTTS-v130-Build-Manifest.json').read_text())
+active_native=(R/'game/Build/WebGL.wasm').read_bytes()
+assert active_native==hidden_body.build(v130_native)
+active_sections=dict(tail.v89.sections(active_native))
+assert active_sections.keys()==v130_sections.keys()
+assert all(active_sections[sid]==v130_sections[sid] for sid in v130_sections if sid!=10)
+active_bodies=tail.v89.code_bodies(active_sections[10])
+assert len(active_bodies)==len(v130_bodies)
+assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v130_bodies,active_bodies)) if a!=b]==[keyed_underlay.BUILDER,71956]
+print('PASS v131 changes only the optional arm copies and private empty layer merge')
+m=json.loads((R/'game/MUTTS-v131-Build-Manifest.json').read_text())
+v130=json.loads((R/'game/MUTTS-v130-Build-Manifest.json').read_text())
+assert m['sourceV130PlayerWasmSHA256']==tail.sha256(v130_native)==v130['newNativeWasmSHA256']
 v129=json.loads((R/'game/MUTTS-v129-Build-Manifest.json').read_text())
 assert m['sourceV129PlayerWasmSHA256']==tail.sha256(v129_native)==v129['newNativeWasmSHA256']
 assert m['blockMaskHelperWasmSHA256']==H(block_mask.HELPER)
@@ -489,5 +500,5 @@ assert (R/'game/Changelog.txt').read_text().startswith(title)
 # Imported traces retain their original producer identity.
 for f in (R/'diagnostics/v88').glob('PixelHero-v88-IdleAutoHandTrace*.json'):
  assert json.loads(f.read_text())['result']['build']=='Pixel Hero Maker [v.88]'
-print('PASS v130 Web manifest, product titles, source references, and diagnostics')
+print('PASS v131 Web manifest, product titles, source references, and diagnostics')
 print('NOTE: no browser gameplay testing performed by this script')

@@ -1,5 +1,13 @@
 # Animation correction evidence
 
+## v.131 Body visibility and empty outfits
+
+On v.130, clicking the Body eye on the starting Human left the previous sprite on screen. Unity tried to copy an absent arm texture, and the rebuild stopped. Skipping that copy exposed a second error when the last visible layer was hidden. The builder now copies an arm only when one is present and uploads a transparent texture when its layer list is empty.
+
+- **Full sheets.** Twelve outfits were captured with Body visible, hidden and restored, using both separate and merged firearm rendering. All 48 visible and restored sheets were byte-identical to v.130. For ten hidden outfits, all 20 sheets matched v.130 with transparent Human body and arm artwork. The remaining four sheets matched a second v.130 reference that passed the absent source directly to the compositor with Body hidden. This kept the native hand-color selection active for Stels Pistol with Alien, Elf head, shield and backpack. The other outfit used Fire Lizard, Human head, Dude Maul and Super Mask.
+- **Player controls and PNG export.** Using the Unity buttons on the starting Human produced a 320 × 320 PNG. Hiding Body left the head and eyes in a 200 × 200 PNG. Hiding Eyes and Head made the complete 1280 × 1280 export transparent. Reset reproduced the starting PNG pixel for pixel.
+- **Unity playback.** All 36 Shot and Block character draws on six outfits matched the checked sheets, including a mask alone, the Stels Pistol outfit and a Fire Lizard with Body hidden and restored.
+
 ## v.130 face masks in Block 2
 
 The Human head moves down one pixel between Block 1 and Block 2. Eight Mask layers repeated their first pose at the old height. This put the Bandit Mask over the eyes and left an exposed strip beneath the Black Mask. The affected items are Anime Mask, Bandit Mask, Black Mask, Dark Mask, Iron Mask, Plague Doctor Mask, Shadow and Super Mask. Glass, Dracula and Terminator already move with the face. [Compare Block 1 and both versions of Block 2 for all eight masks](v130-block-masks.png)

@@ -1,3 +1,6 @@
+MUTTS Pixel Generator [v.131] — Body visibility and empty outfits
+- Hiding Body updates the preview and export. Hiding the last visible item produces a transparent sprite.
+
 MUTTS Pixel Generator [v.130] — Face mask alignment in Block 2
 - Lower eight masks by one pixel with the face in the second Block frame.
 
