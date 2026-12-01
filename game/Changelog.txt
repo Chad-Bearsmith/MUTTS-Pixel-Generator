@@ -1,3 +1,7 @@
+MUTTS Pixel Generator [v.112] — Equipment artwork during animation
+- Restore the second-idle Cape pixel and extend Apache, Alien, Angel, Dracula and Hellsing corrections to verified armed poses.
+- Apply each repair to its own Unity layer using the selected swatch and firearm coverage.
+
 MUTTS Pixel Generator [v.111] — Firearm hands during animation
 - Apply the verified idle hand or glove color to visible firearm hand markers in the animation atlas and Unity’s separate firearm sprite.
 - Keep public preview and PNG export on the first idle frame.

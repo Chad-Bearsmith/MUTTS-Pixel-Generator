@@ -1,5 +1,34 @@
 # Animation correction evidence
 
+## v.112 equipment artwork
+
+| Item | Additional armed poses | Changed pixels with Bolt across these poses |
+| --- | ---: | ---: |
+| Cape | 1 | 1 |
+| Apache Armor | 8 | 8 |
+| Alien Armor | 2 | 8 |
+| Angel Armor | 8 | 52 |
+| Dracula Armor | 16 | 178 |
+| Hellsing Helmet on Human | 8 | 8 |
+
+[Compare v.111 and v.112 on the Unity atlas](v112-equipment-poses.png) · [Reviewed pose coordinates](v112-gear-poses.json)
+
+The reference is each item’s accepted first-idle correction. A test version of v.111 exposed the private layers and skipped the idle geometry writes to show the original artwork. Each placement required a unique alignment of the complete feature under comparison. For example, both original Cape textures repeat the same 5 × 5 neighborhood in the second idle. For Angel, the unarmed and uncorrected armed renders can agree throughout the wing region even when an occluded part of the underlying layer differs. Dracula’s two collar sides and lower seam were checked independently against the rendered controls and original source artwork. The placement file records the reference sites and their row, frame, x offset and y offset.
+
+Each repair runs after the existing item, firearm and layer checks. The rendered firearm blocks writes wherever it has coverage. Hellsing fills only empty pixels on the private Human Body. Apache can erase its private shadow only when its silhouette matches the original shadow. The other items take their colors from the live swatch donors used by their first-idle corrections.
+
+Chromium built 258 paired full atlases from v.111 and v.112. The sweep included all 23 selectable firearms for each of the six repaired items, plus Small Backpack and Snow Rider controls. The 165 changed pairs differed at 5,756 pixels in total. Every difference was within a verified feature footprint. All first-idle tiles, all unarmed atlases and every firearm hand marker matched v.111 byte for byte.
+
+An additional 20 stacked outfit comparisons included Human and Furry, two firearms, unarmed controls, matched Cape and Back swatches, Blue Shield, Hellsing and four Armor items. The test reconstructed Unity’s composition from the original v.111 layer arrays, the independent placement fixtures and each outfit’s native swatch donors. All 1,072 target-site comparisons matched the v.112 render, including 351 visible changes.
+
+In a separate test scene with both Unity Animators enabled, Chromium captured the Body draw and the following Bolt draw in row 2, frame 1. All 29 repaired sites across the five affected Armor and Helmet outfits had the expected color or transparency on screen after both draws. Snow Rider served as the sixth outfit control.
+
+### Remaining pose questions
+
+The nine Snow Rider candidates in row 4 are accounted for. All 625 visible helmet pixels distinguished from the matching Human across those four frames appeared one pixel higher in the armed render, with identical RGBA.
+
+Rechecking the v.111 candidate list with Bolt leaves 54 observations whose pixels still differ from the first-idle reference. One is on Alien, three are on Angel and 50 are on Dracula. Their surrounding artwork differs across poses or the whole collar, wing or seam does not support the suggested placement. These observations need pose-specific references before extending the templates. Several observations can refer to the same feature.
+
 ## v.111 firearm hands
 
 Unity uses two firearm images. For some poses it bakes the firearm into the character atlas. For others it builds a separate 64 × 64 sprite from the selected firearm. On v.110, Furry with Bolt had the correct hand in the first idle pose and the default Human hand in the second idle and walk poses. Adding a Cape or Small Backpack could also give baked hands a rear item’s color.

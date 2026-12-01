@@ -22,7 +22,7 @@ On Windows, run these from the project root in PowerShell with `py` or `python` 
 
 ## Native helper rebuild (only when deliberately modifying its C source)
 
-Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.111.
+Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.112.
 
 Example toolchain commands (Linux/macOS compatible shell, adjust for your Clang installation):
 
@@ -52,7 +52,8 @@ zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -W
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -DPHM_EXACT_DRACULA_HIGHLIGHT -DPHM_PROTECT_SMALL_BACKPACK -DPHM_REQUIRE_SELECTED_ITEM -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_underlay_v106.wasm prototype/native_underlay_v89.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_pose_tails_v109.wasm prototype/native_pose_tails_v109.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_pose_hands_v111.wasm prototype/native_pose_hands_v111.c
-python scripts/patch_native_player_v111.py
+zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_pose_gear_v112.wasm prototype/native_pose_gear_v112.c
+python scripts/patch_native_player_v112.py
 python scripts/verify_repository.py
 python scripts/run_tests.py --full
 ```
@@ -82,6 +83,8 @@ The guarded Apache Armor underlay preserves the Small Backpack pixel. The previe
 The v.110 patcher reads the reviewed pose masks in `prototype/alien_tail_masks_v110.json`. To reproduce those masks from the extracted original Unity bundle, run `python scripts/generate_alien_masks_v110.py path/to/sharedassets0.assets`. The generator checks the SHA-256 of each input texture. Each placement lists the animation row, frame, local x and local y. Rows and frames start at one. Coordinates start at zero.
 
 The v.111 builder follows the firearm array through Unity’s two clone sites. Its helper accepts the first-idle pass or its shield fallback only after verifying the rendered copy’s seven or nine markers against the current donor. The separate firearm texture uses the same verified color when Unity copies an alpha-254 pixel into its output. The hand helper was built with Zig 0.14.1.
+
+The v.112 patcher extends the three keyed Cape, Armor and Helmet calls. Its pose helper was built with Zig 0.14.1. The regression checks use the reviewed placements in `diagnostics/animation/v112-gear-poses.json` and the accepted v.82 idle colors. They compare complete native arrays, including the rendered firearm and an unrelated rear layer.
 
 ## Native tests are not gameplay tests
 
