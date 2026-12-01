@@ -148,7 +148,9 @@ active_bodies=tail.v89.code_bodies(active_sections[10])
 assert len(active_bodies)==len(v106_bodies)
 assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v106_bodies,active_bodies)) if a!=b]==[compact_catalog.INT_EVENT_INVOKE]
 print('PASS v107 changes only UnityEvent<int>.Invoke and adds catalog mapping globals')
-m=json.loads((R/'game/MUTTS-v107-Build-Manifest.json').read_text())
+m=json.loads((R/'game/MUTTS-v108-Build-Manifest.json').read_text())
+v107=json.loads((R/'game/MUTTS-v107-Build-Manifest.json').read_text())
+assert m['unityAssets']==v107['unityAssets']
 v106=json.loads((R/'game/MUTTS-v106-Build-Manifest.json').read_text())
 v105=json.loads((R/'game/MUTTS-v105-Build-Manifest.json').read_text())
 v104=json.loads((R/'game/MUTTS-v104-Build-Manifest.json').read_text())
@@ -200,5 +202,5 @@ assert (R/'game/Changelog.txt').read_text().startswith(title)
 # Imported traces retain their original producer identity.
 for f in (R/'diagnostics/v88').glob('PixelHero-v88-IdleAutoHandTrace*.json'):
  assert json.loads(f.read_text())['result']['build']=='Pixel Hero Maker [v.88]'
-print('PASS v107 Web manifest, product titles, source references, and diagnostics')
+print('PASS v108 Web manifest, product titles, source references, and diagnostics')
 print('NOTE: no browser gameplay testing performed by this script')

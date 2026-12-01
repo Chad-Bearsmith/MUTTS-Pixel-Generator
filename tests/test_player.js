@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const game = path.join(__dirname, '../game');
 const source = name => fs.readFileSync(path.join(game, name), 'utf8');
 
-async function testStartup(index, build) {
+async function testStartup(index, build, userAgent = '') {
     const inline = index.match(/<script>([\s\S]*?)<\/script>/)[1];
     const canvas = {style: {visibility: 'hidden'}};
     const loadingBar = {style: {}};
@@ -18,7 +18,7 @@ async function testStartup(index, build) {
         '#unity-container': {}, '#unity-canvas': canvas, '#unity-loading-bar': loadingBar,
         '#unity-progress-bar-full': {style: {}}, '#unity-warning': warning,
     };
-    const frames = [];
+    let redraw;
     const module = {asm: {phm_hand_scratch: {value: 0}}, _malloc: () => 1, HEAPU8: {fill() {}}};
     let finish, connected = false;
     const ready = new Promise(resolve => { finish = resolve; });
@@ -28,10 +28,12 @@ async function testStartup(index, build) {
             createElement: tag => tag === 'script' ? loader : {},
             body: {appendChild: script => assert.equal(script, loader)},
         },
-        navigator: {userAgent: ''},
+        navigator: {userAgent},
         createUnityInstance: async () => ({Module: module}),
-        window: {MUTTSRandomize: {build, connect() { connected = true; return ready; }}},
-        requestAnimationFrame: callback => frames.push(callback),
+        window: {
+            MUTTSRandomize: {build, connect() { connected = true; return ready; }},
+            MUTTSSpriteAtlas: {nextPlayerDraw: () => new Promise(resolve => { redraw = resolve; })},
+        },
     });
     assert.match(index, /<canvas [^>]*style="visibility: hidden"/);
     assert.equal(loadingBar.style.display, 'block');
@@ -39,7 +41,7 @@ async function testStartup(index, build) {
     const settle = () => new Promise(resolve => setImmediate(resolve));
     await settle();
     assert.equal(canvas.style.visibility, 'hidden');
-    if (build !== 107) {
+    if (build !== 108) {
         assert.equal(connected, false);
         assert.equal(loadingBar.style.display, 'none');
         assert.match(warning.children[0].textContent, /Refresh the page/);
@@ -47,13 +49,12 @@ async function testStartup(index, build) {
     }
     assert.equal(connected, true);
     assert.equal(loadingBar.style.display, 'block');
-    assert.equal(frames.length, 0);
+    assert.equal(redraw, undefined);
     finish();
     await settle();
-    frames.shift()();
-    await settle();
     assert.equal(canvas.style.visibility, 'hidden');
-    frames.shift()();
+    assert.equal(warning.children.length, 0);
+    redraw();
     await settle();
     assert.equal(canvas.style.visibility, 'visible');
     assert.equal(loadingBar.style.display, 'none');
@@ -62,12 +63,13 @@ async function testStartup(index, build) {
 async function main() {
     const index = source('index.html');
     const scripts = [...index.matchAll(/<script src="([^"]+)"><\/script>/g)].map(match => match[1]);
-    const release = '?build=107';
+    const release = '?build=108';
     assert.deepEqual(scripts, ['offline-ui.js', 'mutts-static-idle.js', 'mutts-sprite-atlas.js', 'mutts-randomize.js'].map(name => name + release));
-    assert(index.includes('<title>MUTTS Pixel Generator [v.107]</title>'));
+    assert(index.includes('<title>MUTTS Pixel Generator [v.108]</title>'));
     for (const asset of ['loader.js', 'framework.js', 'wasm', 'data']) assert(index.includes('/WebGL.' + asset + release));
-    await testStartup(index, 106);
     await testStartup(index, 107);
+    await testStartup(index, 108);
+    await testStartup(index, 108, 'Android');
     assert(!index.includes('<button'));
     assert.deepEqual([...index.matchAll(/<canvas id="([^"]+)"/g)].map(match => match[1]), ['unity-canvas']);
     assert(index.includes("form-action 'none'"));
@@ -180,7 +182,7 @@ async function main() {
         document.currentScript = { src: new URL(name, location.href).href };
         vm.runInContext(source(name.split('?')[0]), sandbox, { filename: name });
     }
-    assert.equal(window.MUTTSRandomize.build, 107);
+    assert.equal(window.MUTTSRandomize.build, 108);
     let tabHandled = false;
     windowEvents.get('keydown')({ key: 'Tab', stopImmediatePropagation() { tabHandled = true; } });
     assert(tabHandled, 'Unity cannot capture browser Tab navigation');
@@ -191,7 +193,7 @@ async function main() {
     xhr.withCredentials = true;
     xhr.send();
     assert.equal(xhr.withCredentials, false);
-    for (const target of ['https://other.test/', 'Build/WebGL.data?token=example', 'Build/WebGL.data?build=106', 'Build/WebGL.data', './index.html']) {
+    for (const target of ['https://other.test/', 'Build/WebGL.data?token=example', 'Build/WebGL.data?build=107', 'Build/WebGL.data', './index.html']) {
         await assert.rejects(window.fetch(target));
         assert.throws(() => xhr.open('GET', target));
     }
@@ -213,6 +215,8 @@ async function main() {
     });
     assert(blocked, 'external anchor click');
 
+    let playerDrawn = false;
+    window.MUTTSSpriteAtlas.nextPlayerDraw().then(() => { playerDrawn = true; });
     const gl = new WebGL();
     const sprite = { uniforms: ['_Flip', '_RendererColor'] };
     const atlas = {};
@@ -226,9 +230,21 @@ async function main() {
     assert.equal(gl.draws, 1, 'native startup draw without a captured atlas');
     assert.equal(gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 576, 928, 0, gl.RGBA, gl.UNSIGNED_BYTE, raw), 'uploaded');
     assert.equal(gl.lastUpload[8], raw);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, {});
     gl.drawArrays();
-    assert.equal(gl.draws, 1, 'idle quad replaces the scene body draw');
-    assert.equal(gl.previews, 1);
+    await Promise.resolve();
+    assert.equal(playerDrawn, false, 'atlas uploads and offscreen renders cannot reveal the editor');
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    document.hidden = true;
+    gl.drawArrays();
+    await Promise.resolve();
+    assert.equal(playerDrawn, false, 'a background player draw cannot reveal the editor');
+    document.hidden = false;
+    gl.drawArrays();
+    await Promise.resolve();
+    assert.equal(playerDrawn, true);
+    assert.equal(gl.draws, 2, 'idle quad replaces the scene body draw');
+    assert.equal(gl.previews, 2);
     assert.equal(gl.viewportAspect, 960 / 600);
     assert(gl.vertexSource.includes('vec2(112.0, 204.0) + uv * 256.0'));
     assert.equal(gl.currentProgram, sprite);
@@ -236,17 +252,17 @@ async function main() {
     assert.equal(gl.depth, true);
     gl.bindTexture(gl.TEXTURE_2D, {});
     gl.drawArrays();
-    assert.equal(gl.draws, 1, 'separate firearm draw is suppressed');
-    assert.equal(gl.previews, 1, 'the firearm does not issue a duplicate quad');
+    assert.equal(gl.draws, 2, 'separate firearm draw is suppressed');
+    assert.equal(gl.previews, 2, 'the firearm does not issue a duplicate quad');
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, {});
     gl.drawArrays();
-    assert.equal(gl.draws, 2, 'offscreen sprite draws are preserved');
+    assert.equal(gl.draws, 3, 'offscreen sprite draws are preserved');
     gl.bindFramebuffer(gl.FRAMEBUFFER, undefined);
     gl.drawArrays();
-    assert.equal(gl.draws, 2, 'Unity may omit the binding when restoring the screen framebuffer');
+    assert.equal(gl.draws, 3, 'Unity may omit the binding when restoring the screen framebuffer');
     gl.useProgram({ uniforms: ['_Flip', '_RendererColor', '_ClipRect'] });
     gl.drawArrays();
-    assert.equal(gl.draws, 3, 'Unity UI draws are preserved');
+    assert.equal(gl.draws, 4, 'Unity UI draws are preserved');
     const other = new WebGL('other-canvas');
     other.useProgram(sprite);
     other.drawArrays();

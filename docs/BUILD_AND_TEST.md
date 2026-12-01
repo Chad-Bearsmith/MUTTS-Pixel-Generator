@@ -22,7 +22,7 @@ On Windows, run these from the project root in PowerShell with `py` or `python` 
 
 ## Native helper rebuild (only when deliberately modifying its C source)
 
-Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.107.
+Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.108.
 
 Example toolchain commands (Linux/macOS compatible shell, adjust for your Clang installation):
 
@@ -88,3 +88,5 @@ The active checkout keeps the pinned v.87 and v.88 WASM files in `baselines/` an
 ```sh
 git worktree add --detach ../mutts-v103-archive archive/v103-pre-cleanup
 ```
+
+In v.108 the loading bar stays up until the Unity player draws the character after editor initialization. Check a fresh launch on desktop and mobile for a direct transition to the editor.

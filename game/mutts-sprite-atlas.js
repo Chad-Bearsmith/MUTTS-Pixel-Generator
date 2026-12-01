@@ -5,6 +5,12 @@
   const width = 576, height = 928, tile = 64, idleY = 64;
   const contexts = new WeakMap(), frames = new WeakMap(), spritePrograms = new WeakMap();
   let activeTexture = null;
+  const drawWaiters = [];
+
+  // Resolving during a Unity draw resumes startup after its render callback returns.
+  function nextPlayerDraw() {
+    return new Promise(resolve => drawWaiters.push(resolve));
+  }
 
   function state(gl) {
     if (!contexts.has(gl)) {
@@ -173,6 +179,9 @@
           const texture = s.bound.get(0);
           if (frames.has(texture)) {
             activeTexture = texture;
+            if (drawWaiters.length && !document.hidden) {
+              for (const resolve of drawWaiters.splice(0)) resolve();
+            }
             if (renderPreview(this, s, frames.get(texture).bounds)) return;
           } else if (s.preview && frames.has(activeTexture)) {
             // Body's atlas already includes the firearm. Skip Unity's separate firearm draw.
@@ -184,5 +193,5 @@
     }
   }
 
-  window.MUTTSSpriteAtlas = { idle: () => frames.get(activeTexture), idleFrame: () => frames.get(activeTexture)?.frame };
+  window.MUTTSSpriteAtlas = { nextPlayerDraw, idle: () => frames.get(activeTexture), idleFrame: () => frames.get(activeTexture)?.frame };
 })();

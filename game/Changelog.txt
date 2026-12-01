@@ -1,3 +1,7 @@
+MUTTS Pixel Generator [v.108] — Startup display
+- Reveal the editor on the first Unity player draw after the preset controls are removed.
+- Remove the mobile template warning that appeared on successful launches.
+
 MUTTS Pixel Generator [v.107] — Armor and Helmet catalog
 - Consolidated six Armor pairs and three Helmet pairs under their shorter names.
 - Randomize draws from the same consolidated choices as their dropdowns.
