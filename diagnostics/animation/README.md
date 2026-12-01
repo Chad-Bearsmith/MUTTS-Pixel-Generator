@@ -1,5 +1,13 @@
 # Animation correction evidence
 
+## v.127 Elf arm alignment in Block 2
+
+In v.126 the Elf’s two hands sat one pixel up and left in the second Block frame. Four exposed arm pixels showed through Alien armor. The Elf and Human arm textures have identical visible pixels in all four Shot frames and Block 1. Moving the Elf’s 19 visible Block 2 arm pixels one pixel right and down reproduces the Human’s authored pose exactly, including its outline and shading. The Elf head and torso already use the Human frame positions. [Compare both Block poses on four Elf outfits](v127-elf-block.png)
+
+- **Scope of the review.** For the seven gloves corrected in v.125 and v.126, the scan compared glove coverage with the colored arm pixels of all 18 selectable bodies in Shot 2–4 and Block 1–2. The only exposed arm pixels were on Elf in Block 2. The repair moves the Elf’s own swatched pixels on the builder’s private arm copy, before applying gloves, bows and shields.
+- **Independent reference.** A private v.126 player loaded an Elf source texture with the Human’s original Block 2 arm artwork substituted before swatching. All 148 v.127 atlases from 74 selections matched that reference byte for byte. The 114 Elf sheets covered empty hands, the seven gloves, bow, firearm, shield and back layers, and all 25 Body swatches. Every change was confined to Block 2. All 34 sheets for the 17 other bodies matched v.126 in full.
+- **Unity playback.** In a private scene with the original Animators enabled, all 36 Shot and Block draws on six outfits matched the reference atlas after alpha blending. These included Elf with Alien, Predator and Bow, Snow Rider with shield and Revolver, Dude Maul with Bolt, an unarmored Elf, and a Merman control.
+
 ## v.126 glove alignment on six armors in Shot 1
 
 Dude Maul, Dude Vader, Expert Sheef, Imperial Storm Duder, Predator and Snow Rider share the Alien glove’s one-pixel offset. In v.125 each exposed two Merman hand pixels and painted over the two outline pixels to their right. The repair moves the forward two-by-two glove patch one pixel left using each armor’s selected shading. [Compare the six armors with the hand visible and with Bow equipped](v126-shot-gloves.png)
