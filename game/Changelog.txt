@@ -1,3 +1,6 @@
+MUTTS Pixel Generator [v.119] — Firearms in the death animation
+- Show the equipped firearm in Die 1 only. Revolver and Stels Pistol use their own upright artwork. Shotgun lowers out of view after Die 1 and follows the original unarmed hand pose in Die 3.
+
 MUTTS Pixel Generator [v.118] — Space Back death pose
 - Keep Space Back visible behind the character in the middle Die frame, using its selected Back swatch.
 

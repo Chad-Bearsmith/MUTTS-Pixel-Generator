@@ -23,6 +23,7 @@ smoke=[
  ('tests/test_native_climb_weapons_v116.js',),
  ('tests/test_native_stels_block_v117.js',),
  ('tests/test_native_space_back_v118.js',),
+ ('tests/test_native_death_firearms_v119.js',),
  ('tests/test_native_pipeline_order.js',),
  ('tests/test_native_cape_back.js',),
  ('tests/test_native_hand_fallback.js',),

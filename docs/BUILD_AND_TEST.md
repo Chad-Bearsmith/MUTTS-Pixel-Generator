@@ -22,7 +22,7 @@ On Windows, run these from the project root in PowerShell with `py` or `python` 
 
 ## Native helper rebuild (only when deliberately modifying its C source)
 
-Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.118.
+Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.119.
 
 Example toolchain commands (Linux/macOS compatible shell, adjust for your Clang installation):
 
@@ -58,7 +58,8 @@ zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -W
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_climb_weapons_v116.wasm prototype/native_climb_weapons_v116.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_stels_block_v117.wasm prototype/native_stels_block_v117.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_space_back_v118.wasm prototype/native_space_back_v118.c
-python scripts/patch_native_player_v118.py
+zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_death_firearms_v119.wasm prototype/native_death_firearms_v119.c
+python scripts/patch_native_player_v119.py
 python scripts/verify_repository.py
 python scripts/run_tests.py --full
 ```
@@ -102,6 +103,8 @@ The v.116 helper shares the v.114 private Weapon clone. Its fixtures check each 
 The v.117 helper was built with Zig 0.14.1. It checks the complete Stels Pistol Block 1 and separate firearm rectangles before clearing the duplicate artwork on the private firearm clone. The regression fixture checks hand markers, material mismatches, invalid and shared arrays, unrelated firearms, and pixels outside the repair.
 
 The v.118 helper was built with Zig 0.14.1. It checks the complete first and second Die tiles on the selected Space Back layer before copying the verified artwork down one pixel onto the private Back clone. The regression fixture covers the source silhouette, empty destination, swatches, aliasing and unrelated items.
+
+The v.119 helper runs on the private firearm clone before shield composition and hand recoloring. Its fixtures cover the two pistol poses, the marked Shotgun and its stock marker, the late hand silhouette, mismatched input and preservation of the source arrays. It was built with Zig 0.14.1.
 
 ## Native tests are not gameplay tests
 

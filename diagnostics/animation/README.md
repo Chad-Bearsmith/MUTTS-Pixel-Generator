@@ -1,5 +1,14 @@
 # Animation correction evidence
 
+## v.119 firearms in the first Die frame
+
+Every selectable firearm appears in Die 1 and leaves view for Die 2 and Die 3. On v.118, Revolver and Stels Pistol disappeared one frame early, and the selectable Shotgun remained in view for all three frames. [All 23 firearms in private Unity playback](v119-firearm-death-poses.png)
+
+Pistol uses the same upright firearm and grip in Slash 1 and Die 1, at the same tile coordinates. Revolver and Stels Pistol each have their own upright Slash 1 artwork. The v.119 helper copies those native pixels into the empty first death pose on the private firearm layer. For Shotgun, Die 2 now reveals the underlying outfit. Die 3 uses the empty-hand silhouette shared by Bolt and the alternate original Shotgun texture, with outline and hand colors from the selected Shotgun. The native builder then applies the outfit's grip color and shield layering.
+
+- **Source comparison.** A private v.118 scene used independently edited source textures for the three firearms. Its complete atlases matched v.119 on 123 selections, including every firearm on Human and on Merman with Alien, Space Back and Blue Shield. The three affected firearms also passed all 25 Firearm swatch controls on a Furry with layered equipment. All 5,217 changed pixels fell in the intended death tiles. The 42 control atlases matched v.118 byte for byte.
+- **Playback.** Private Unity playback covered 81 death poses across all 23 firearms, Empty, and three layered outfits. Every Human Die 1 firearm matched the complete original weapon material and the outfit's grip donor. Unity rendered the three poses from the character atlas alone and returned to Ready. With Shotgun equipped, the last two Human poses matched Bolt's gun-free poses pixel for pixel.
+
 ## v.118 Space Back and the low stances
 
 Space Back disappeared during the middle Die frame on v.117. A Human wearing it matched an unequipped Human at every pixel in that frame. The original Back texture had 60 opaque pixels in Die 1, an empty Die 2, and 20 opaque pixels in Die 3. Each of the six other Back items repeats its own Die 1 artwork one pixel lower in Die 2.

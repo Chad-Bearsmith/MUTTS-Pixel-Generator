@@ -1,4 +1,4 @@
-MUTTS Pixel Generator [v.118]
+MUTTS Pixel Generator [v.119]
 
 Use Randomize above Export to roll items and color swatches for all visible
 categories. A roll can equip either a melee weapon or a firearm.
