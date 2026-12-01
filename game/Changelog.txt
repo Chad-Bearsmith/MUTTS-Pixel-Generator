@@ -1,3 +1,6 @@
+MUTTS Pixel Generator [v.115] — Pistol roll frame
+- Restore the Pistol and its five grip pixels in the seventh roll frame using the selected Pistol’s colors and the grip placement shared by Revolver and Stels Pistol.
+
 MUTTS Pixel Generator [v.114] — Melee slash colors
 - Keep the Axe, Sword and Magic Wand slash effects white as the selected Weapon swatch changes in row 9, frame 3.
 

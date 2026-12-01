@@ -1,5 +1,24 @@
 # Animation correction evidence
 
+## v.115 Pistol roll frame
+
+On v.114 the Pistol disappeared for the seventh frame of the roll. The original Pistol texture has a completely transparent cell there. The other 22 selectable firearms each have visible artwork in all nine roll frames. A private Unity playback capture reproduced the dropout on a Furry wearing Small Backpack and Blue Shield.
+
+[Frames 6, 7 and 8 before and after the repair](v115-pistol-roll.png)
+
+Revolver and Stels Pistol each supply an independent placement reference. For both items, rotating the complete frame 8 firearm by 180° reproduces frame 7 exactly, including the colors and all five grip sites. With the top left of Unity’s 64 × 64 roll tile as the origin, source (x, y) maps to (67 − x, 100 − y). The Pistol has the same five grip sites in frame 8. The repair uses its own 38 firearm pixels and five grip pixels. Its frame 7 placement is reconstructed from the two references.
+
+The native builder checks the selected Firearm key, the empty target tile, the full donor silhouette and the grip markers before changing the private firearm clone. Shield composition and the existing outfit hand-color correction then run in their usual order.
+
+### Roll coverage
+
+- **Playback.** On v.114, all 18 tested outfits reached every roll frame and returned to the ready pose. The outfits included the five tailed Bodies with and without Bolt, Human controls, and layered outfits. The on-screen Body draw matched its atlas at all 162 outfit/frame combinations after alpha blending. Across 309 sampled roll draws, Unity issued no separate firearm draw. Armed roll poses carried the firearm in the character atlas. In all 462 sampled armed ready draws after the roll, Unity drew the firearm separately. The five bare Bodies passed the existing detached-tail comparison against their matched unarmed poses.
+- **Firearm artwork.** All 23 selectable firearms were tested on a Furry with Body swatch 19, Blue Shield and Small Backpack. Across the nine roll frames, all 16,066 visible firearm artwork pixels matched their source and all 1,367 original grip markers matched that outfit’s first-idle donor. The Pistol’s blank frame was the sole source gap.
+- **Alien Armor.** In the Merman + Alien + Small Backpack + Blue Shield + 2-Shotgun outfit, all 44 roll tail-mask sites matched the Human control. Removing only the Armor exposed Body differences at 33 of those sites.
+- **Repair verification.** Across 42 v.114/v.115 full-atlas pairs, all 19 Pistol outfits matched the predicted rotation and the other 23 controls matched v.114 byte for byte. All 723 changed pixels fell on the 43 reconstructed sites in frame 7. The matrix covered six Bodies, contrasting swatches, layered outfits, every other selectable firearm and Empty. In the private v.115 scene, Furry + Pistol and Furry + Revolver each completed all nine roll frames and returned to both ready poses. The resulting on-screen Body pixels matched the native atlases.
+
+The public preview and PNG export continue to use the first idle frame. To reproduce the animated comparison, enable the original Animators in the private test scene, equip Pistol, press N to roll, and read the seventh tile at atlas x = 384–447, y = 864–927.
+
 ## v.114 melee slash and private playback
 
 Axe, Sword and Magic Wand each have a flat slash effect in animation row 9, frame 3. The original Unity art and the v.36/v.37 changelogs identify 60, 63 and 91 effect pixels respectively. In v.113 these rendered pale at startup, brown with Weapon swatch 4 and cyan with swatch 19. In v.114 each effect renders opaque white. The weapon art retains the selected swatch. The independent [source tile fixtures](../../tests/v114-weapon-tiles.json) use `*` for the effect and `#` for other Weapon art.
