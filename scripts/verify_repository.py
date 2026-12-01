@@ -33,12 +33,13 @@ import patch_native_player_v120 as firing
 import patch_native_player_v121 as revolver_fire
 import patch_native_player_v122 as block_modes
 import patch_native_player_v123 as shot_block
+import patch_native_player_v124 as unarmed
 R=Path(__file__).resolve().parents[1]
 H=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 EXPECTED={
   'baselines/previous-v87.wasm':'0c47dc29fec0446fa5e8',
   'baselines/previous-v88.wasm':'12e3640b5f08041ed6fc',
-  'game/Build/WebGL.wasm':'37801cfa4e17a96b',
+  'game/Build/WebGL.wasm':'4a736c183ace0432',
   'game/Build/WebGL.data':'4f5ca8b0a0fa4fc894ae',
 }
 for name,prefix in EXPECTED.items():
@@ -286,17 +287,35 @@ v122_bodies=tail.v89.code_bodies(v122_sections[10])
 assert len(v122_bodies)==len(v121_bodies)
 assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v121_bodies,v122_bodies)) if a!=b]==[keyed_underlay.BUILDER]
 print('PASS v122 changes only CharacterBuilder.Rebuild')
-active_native=(R/'game/Build/WebGL.wasm').read_bytes()
-assert active_native==shot_block.build(v122_native)
-active_sections=dict(tail.v89.sections(active_native))
-assert active_sections.keys()==v122_sections.keys()
-assert all(active_sections[sid]==v122_sections[sid] for sid in v122_sections if sid not in (3,10))
-active_bodies=tail.v89.code_bodies(active_sections[10])
-assert len(active_bodies)==len(v122_bodies)+1
-assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v122_bodies,active_bodies)) if a!=b]==[keyed_underlay.BUILDER]
-assert active_bodies[-1]==tail.v89.body_from_helper(shot_block.HELPER)
+v123_native=shot_block.build(v122_native)
+v123_sections=dict(tail.v89.sections(v123_native))
+assert v123_sections.keys()==v122_sections.keys()
+assert all(v123_sections[sid]==v122_sections[sid] for sid in v122_sections if sid not in (3,10))
+v123_bodies=tail.v89.code_bodies(v123_sections[10])
+assert len(v123_bodies)==len(v122_bodies)+1
+assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v122_bodies,v123_bodies)) if a!=b]==[keyed_underlay.BUILDER]
+assert v123_bodies[-1]==tail.v89.body_from_helper(shot_block.HELPER)
 print('PASS v123 changes only CharacterBuilder.Rebuild and appends the Shot and Block helper')
-m=json.loads((R/'game/MUTTS-v123-Build-Manifest.json').read_text())
+active_native=(R/'game/Build/WebGL.wasm').read_bytes()
+assert active_native==unarmed.build(v123_native)
+active_sections=dict(tail.v89.sections(active_native))
+assert active_sections.keys()==v123_sections.keys()
+assert all(active_sections[sid]==v123_sections[sid] for sid in v123_sections if sid not in (3,6,10))
+def global_entries(section):
+ count,pos=tail.v89.ul(section,0)
+ return count,section[pos:]
+n,entries=global_entries(v123_sections[6])
+assert global_entries(active_sections[6])==(n+3,entries+bytes.fromhex('7f 01 41 00 0b')*3)
+active_bodies=tail.v89.code_bodies(active_sections[10])
+assert len(active_bodies)==len(v123_bodies)+2
+assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v123_bodies,active_bodies)) if a!=b]==[keyed_underlay.BUILDER,unarmed.RESOLVE]
+assert active_bodies[-2]==tail.v89.body_from_helper(unarmed.HELPER)
+assert active_bodies[-1]==unarmed.merge_with_poses(v123_bodies[unarmed.MERGE-tail.v89.DEF_FUNCS],len(v123_bodies)+tail.v89.DEF_FUNCS)
+print('PASS v124 builder, body sprite resolver, private renderer and muzzle state and private unarmed tile merge')
+m=json.loads((R/'game/MUTTS-v124-Build-Manifest.json').read_text())
+v123=json.loads((R/'game/MUTTS-v123-Build-Manifest.json').read_text())
+assert m['sourceV123PlayerWasmSHA256']==tail.sha256(v123_native)==v123['newNativeWasmSHA256']
+assert m['unarmedPosesHelperWasmSHA256']==H(unarmed.HELPER)
 v122=json.loads((R/'game/MUTTS-v122-Build-Manifest.json').read_text())
 assert m['sourceV122PlayerWasmSHA256']==tail.sha256(v122_native)==v122['newNativeWasmSHA256']
 assert m['shotBlockHelperWasmSHA256']==H(shot_block.HELPER)
@@ -393,5 +412,5 @@ assert (R/'game/Changelog.txt').read_text().startswith(title)
 # Imported traces retain their original producer identity.
 for f in (R/'diagnostics/v88').glob('PixelHero-v88-IdleAutoHandTrace*.json'):
  assert json.loads(f.read_text())['result']['build']=='Pixel Hero Maker [v.88]'
-print('PASS v123 Web manifest, product titles, source references, and diagnostics')
+print('PASS v124 Web manifest, product titles, source references, and diagnostics')
 print('NOTE: no browser gameplay testing performed by this script')

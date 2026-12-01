@@ -28,6 +28,7 @@ smoke=[
  ('tests/test_native_revolver_fire_v121.js',),
  ('tests/test_stels_block_modes_v122.py',),
  ('tests/test_native_shot_block_v123.js',),
+ ('tests/test_native_unarmed_poses_v124.js',),
  ('tests/test_native_pipeline_order.js',),
  ('tests/test_native_cape_back.js',),
  ('tests/test_native_hand_fallback.js',),

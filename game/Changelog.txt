@@ -1,3 +1,6 @@
+MUTTS Pixel Generator [v.124] — Unarmed Shot and Block poses
+- Use the outfit’s unarmed poses for all four Shot frames and both Block frames when a firearm is equipped. Hide the separately rendered gun during those poses, including equipment changes mid-animation.
+
 MUTTS Pixel Generator [v.123] — Firearms throughout Shot and Block
 - Fill empty firearm tiles in the four Shot and two Block poses with the selected firearm and its grip at the playback position. Preserve all original firearm poses in those rows.
 

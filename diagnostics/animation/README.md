@@ -1,5 +1,15 @@
 # Animation correction evidence
 
+## v.124 unarmed Shot and Block
+
+With a firearm selected, all four Shot frames and both Block frames use the same pose, colors and layer order as the outfit with Firearm set to Empty. This supersedes the v.123 pose choice. The comparison image shows three Human selections followed by two layered outfits. [View the six frames](v124-unarmed-shot-block.png)
+
+The builder composes the outfit a second time with the effective firearm key set to Empty and captures just the six tiles before uploading the ordinary atlas. It retains the firearm selection for other poses. In detached playback the body sprite resolver also suppresses the separate firearm and its muzzle effects for these six sprite keys. A rebuild mid-pose observes the same visibility state.
+
+- **Unity atlas comparison.** 144 selections produced 288 complete atlases across the ordinary and forced-merge paths. Every target tile matched its outfit’s Empty control byte for byte, and all pixels outside the six cells matched v.123. All 100 Empty control atlases also matched v.123 throughout. Coverage included all 23 firearms on Human and on Merman with Alien, Space Back and Blue Shield, all 18 Body items, and all 25 swatches on a Furry with Angel, Hellsing, Cape, Small Backpack and Blue Shield.
+- **Unity playback.** The six poses were checked on five outfits, with both separate and attached firearm rendering. Tests exercised switching gear, hiding, showing and removing a firearm mid-Block, returning to Ready, and using Fire and PowerFire. In a transition test, all 197 sampled Shot and Block draws were free of the gun and muzzle effect, including attempts to fire while blocking. Both reappeared when firing from Ready. The public preview and PNG export use the first idle frame.
+- **Rebuild cost.** The extra composition runs once per armed rebuild. In a seven-rebuild desktop Chromium sample, median native rebuild time went from 38 to 58 ms for Human with AK-47 and from 49 to 55 ms for the layered Furry. Device and outfit affect timing.
+
 ## v.123 firearms throughout Shot and Block
 
 The approved B row is now used for the four Shot poses and both Block poses in the merged sheet. Across the 23 selectable firearms this fills 129 blank poses. Revolver and Stels Pistol retain their four original Shot poses each. Stels Pistol also retains its original first Block pose. [View the six merged frames on five outfits](v123-shot-block.png)
