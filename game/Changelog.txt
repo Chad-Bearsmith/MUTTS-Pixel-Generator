@@ -1,3 +1,6 @@
+MUTTS Pixel Generator [v.129] — Lizard jump hands on mixed-head outfits
+- Restore the front hand in Jump 2 and Jump 3 on Lizard and Fire Lizard bodies wearing a different, non-reptilian head. Keep both reptilian snout poses.
+
 MUTTS Pixel Generator [v.128] — Five arm artwork fixes
 - Clear stray Dark Elf arm pixels in two low stances, restore the Skeleton outline in crouch and Jab 1, and remove the floating Vampire pixel in Jump 1.
 

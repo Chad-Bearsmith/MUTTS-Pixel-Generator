@@ -22,7 +22,7 @@ On Windows, run these from the project root in PowerShell with `py` or `python` 
 
 ## Native helper rebuild (only when deliberately modifying its C source)
 
-Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.128.
+Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.129.
 
 Example toolchain commands (Linux/macOS compatible shell, adjust for your Clang installation):
 
@@ -66,7 +66,8 @@ zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -W
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_armor_shot_glove_v126.wasm prototype/native_armor_shot_glove_v126.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_elf_block_arm_v127.wasm prototype/native_elf_block_arm_v127.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_arm_details_v128.wasm prototype/native_arm_details_v128.c
-python scripts/patch_native_player_v128.py
+zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_jump_wrist_v129.wasm prototype/native_jump_wrist_v129.c
+python scripts/patch_native_player_v129.py
 python scripts/verify_repository.py
 python scripts/run_tests.py --full
 ```
@@ -130,6 +131,8 @@ The v.125 Alien glove fixture checks donor placement, transparent pixels, overla
 The v.127 fixture checks all 19 moved Elf arm texels, overlapping source and destination positions in Block 2, immutable source pixels and unsupported keys or changed artwork.
 
 The v.128 fixture checks all seven removed arm pixels across five poses, source integrity, color independence, and separate validation of each pose.
+
+The v.129 fixture checks the four wrists, original reptilian heads, hidden head, mixed head, source integrity, per-frame validation and swatch donors.
 
 ## Native tests are not gameplay tests
 

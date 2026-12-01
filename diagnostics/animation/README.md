@@ -1,5 +1,16 @@
 # Animation correction evidence
 
+## v.129 jump hands on mixed-head Lizard and Fire Lizard outfits
+
+The Lizard and Fire Lizard arm textures carry part of the snout contour in Jump 2 and Jump 3. With a Human head, the Fire Lizard could show a bright tooth-colored pixel on its raised hand. A glove could leave Body-colored pixels where the black glove edge belonged. The other 16 bodies all have the same outline and two-by-two shaded fist at this location. [Compare four mixed-head poses](v129-jump-wrists.png)
+
+The builder now checks the effective Head selection before repairing the private arm layer. With either reptilian head equipped, it uses the original artwork. With another head or the Head hidden, it rebuilds the hand edge using the selected arm’s intact outline and shading from the same frame. Each pose has its own source and clone checks.
+
+- **Whole sheets.** The 142 selections produced 284 atlases across ordinary and forced-merge rendering. The candidate matched independently edited source art for mixed-head outfits and matched v.128 for the controls. All 32 combinations of the two reptilian bodies and 16 other heads showed the expected hand in both poses. Against v.128, 152 sheets changed, exclusively inside the two hand regions. The 60 armed sheets matched v.128 throughout.
+- **Visibility and color.** Twenty additional sheets covered hiding, restoring and switching the Head. Another 100 matched the independent reference across all 25 Body swatches on a Lizard with Dude Maul and a bare-handed Fire Lizard. Both wore the Human head.
+- **Private Unity playback.** All 30 Jump draws from ten outfits matched their reference after alpha blending. The four attached Fire draws on the two Bolt outfits also matched. Cases included bare hands, Dude Maul, Expert Sheef, Alien, matching heads and mixed heads.
+- **Demigod recoil.** The original atlas uses two front-hand positions in Fire 2 across the selectable bodies. To isolate the suspect pixels, a private v.128 build omitted the front portion of the ordinary arm layer in Jump 2, Jump 3 and Fire 2. All 384 armed sheets in the six-body comparison matched their intact v.128 controls across the entire sheet. In Demigod playback, detached Bolt and Revolver used the Ready body with a separate firearm. With the firearm attached, both Fire frames matched the composed sprite. These tests found no recoil defect attributable to those arm pixels.
+
 ## v.128 arm artwork in five poses
 
 Two Dark Elf arm pixels covered the shading beneath the hand in Crouch, and two more did the same in Crawl 3. One Skeleton arm pixel covered the black outline in Crouch and one in Jab 1. The Vampire’s Jump 1 arm layer had a detached pixel 27 rows above the hand. Clearing these seven pixels on the private arm layer lets the outfit underneath supply the shading, outline or transparency. [Compare all five poses before and after](v128-arm-details.png)
