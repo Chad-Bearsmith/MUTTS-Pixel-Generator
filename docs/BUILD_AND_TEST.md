@@ -2,13 +2,13 @@
 
 ## Dependencies
 
-For read-only checks: Python 3.10+ and Node.js 18+ (newer LTS recommended). Native helper rebuild requires Clang with WebAssembly target and a compatible linker. Windows launcher rebuild requires Go with ability to cross-compile for Windows. Unity runtime and actual Windows GUI testing may require a separate Windows machine/browser environment.
+For read-only checks: Python 3.10+ and Node.js 18+ (newer LTS recommended). Native helper rebuild requires Clang with WebAssembly target and a compatible linker. Browser playback tests require a WebGL-capable browser.
 
 This repository contains compiled helpers, so the basic tests do **not** need a Clang installation.
 
 ## Repository layout
 
-Development tools live in `scripts/`, pinned native inputs in `baselines/`, regression inputs in `tests/fixtures/`, and captured evidence in `diagnostics/`. The Go launcher builds from the repository root and embeds the playable assets from `game/`. See the [release rules](MUTTS_PIXEL_GENERATOR_PROJECT_RELEASE_RULES.md) for packaging requirements.
+Development tools live in `scripts/`, pinned native inputs in `baselines/`, regression inputs in `tests/fixtures/`, and captured evidence in `diagnostics/`. The Pages workflow stages the player from `game/`. See the [release rules](MUTTS_PIXEL_GENERATOR_PROJECT_RELEASE_RULES.md) for deployment checks.
 
 ## Recommended first checks
 
@@ -77,19 +77,6 @@ In v.107 the startup code compacts the Armor and Helmet dropdowns. Unity keeps t
 
 The guarded Apache Armor underlay preserves the Small Backpack pixel. The preview and PNG export both read the combined first idle tile. Randomize and Reset inherit Export's styling and apply changes using the native controls in one editor rebuild.
 
-## Packaging the historical v.89 candidate
-
-Run these commands from the imported v.89 checkout (`3962388`).
-
-```sh
-python build_release_v89.py
-python verify_release_v89.py
-```
-
-The build script cross-compiles the Go Windows launcher, packages Web and Windows ZIPs, and writes a development-source ZIP in the **parent folder of the repository**. All are generated artifacts; they should be attached to a GitHub Release or retained outside Git history. Existing v.89 output should not be overwritten without deliberate intent. The release rules require additional live checks before a future player release is called verified.
-
-Review rights to the original game assets before changing how they’re distributed.
-
 ## Native tests are not gameplay tests
 
 The imported native test fixtures model managed arrays, selected inputs, framebuffer, palettes, and weapon alpha. Synthetic test success is useful for safety, **not** proof of the real Unity builder's complete equipment and sprite export behavior. Required live checks include Cape/Back-selected arm overlays, the four new v.89 geometry cases, and regression cases with other weapons and palettes.
@@ -101,5 +88,3 @@ The active checkout keeps the pinned v.87 and v.88 WASM files in `baselines/` an
 ```sh
 git worktree add --detach ../mutts-v103-archive archive/v103-pre-cleanup
 ```
-
-Keep generated Windows executables and release ZIPs outside the source tree.

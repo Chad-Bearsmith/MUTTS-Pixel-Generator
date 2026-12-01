@@ -10,8 +10,8 @@ Read `docs/CODEX_HANDOFF.md`, `docs/BUILD_AND_TEST.md`, and `docs/MUTTS_PIXEL_GE
 - Experimental underlay correction lives in WASM function **71935**. Recognize supported item source layers reliably, preserve foreground item and firearm pixels, and avoid writing outside narrowly verified pixel sites.
 - Never presume all 24 firearm types, every palette, and arbitrary equipment combinations are fixed. Respect 25 known firearm mask variants, item layer order, and unsupported-case safe skips.
 - Do not repaint sleeves or gloves with guessed skin RGB. Cape and Back are excluded as hand-color reference categories. The known source108-selected-but-unavailable failure is **unresolved** in imported v.89.
-- Keep sprite-sheet geometry, animations, transparency, UI, palettes, offline behavior, and custom export names unchanged. Default suggested export basename is `SpriteSheet`.
-- Release filenames and in-game titles must exactly follow `docs/MUTTS_PIXEL_GENERATOR_PROJECT_RELEASE_RULES.md`. Archive roots must be flat; Web `Build/` and `TemplateData/` remain subfolders. No underscore or URL-encoded final basenames.
+- Keep sprite-sheet geometry, animations, transparency, UI, palettes, same-origin asset handling, and custom export names unchanged. Default suggested export basename is `SpriteSheet`.
+- GitHub Pages is the only official player distribution. Follow `docs/MUTTS_PIXEL_GENERATOR_PROJECT_RELEASE_RULES.md` for titles, export names and deployment.
 - Changes to compiled Unity WASM require pinned-baseline checks and an auditable function-level diff. Never call a mock test a live Unity or Windows GUI test.
 - Treat diagnostics as evidence; their native snapshot and GPU-observed atlas may refer to different builder calls. Validate freshness before relying on them.
 
@@ -22,8 +22,8 @@ Read `docs/CODEX_HANDOFF.md`, `docs/BUILD_AND_TEST.md`, and `docs/MUTTS_PIXEL_GE
 3. Commit directly on `main` and push tested changes to `origin/main`. GitHub Pages deploys from `main`. Make the smallest reviewed change, add negative tests, and verify firearm source buffers.
 4. Run `python scripts/verify_repository.py`, `python scripts/run_tests.py --smoke`, and, for native changes, `python scripts/run_tests.py --full` when environment permits.
 5. If a native patch changes, compare WASM function bodies and preserve functions 71933/71934 unless in a separately approved hand-color fix.
-6. Only produce Windows/Web release ZIPs after following all release gates. Do not commit generated `*.exe` or release ZIPs to source control.
-7. In every summary separate: source inspection, isolated synthetic validation, browser mock, real live Unity export, Windows GUI, and downloaded-filename testing.
+6. Verify the Pages workflow and the deployed build after pushing to main.
+7. Distinguish source inspection, isolated fixtures, browser mocks, Unity gameplay and actual PNG downloads when reporting results.
 
 ## Suggested first Codex task (analysis-only)
 

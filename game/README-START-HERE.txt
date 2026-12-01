@@ -7,8 +7,7 @@ equipment, colors, and layer visibility.
 With the canvas focused, use Up and Down to select an action button and
 Enter or Space to activate it.
 
-Serve the game directory over local HTTP and open index.html for the Web
-build. The Windows launcher serves its bundled assets on your computer.
+Play on GitHub Pages at https://chad-bearsmith.github.io/MUTTS-Pixel-Generator/.
 
 Export saves the first idle frame as SpriteSheet.png by default. Alien Armor
 hides conflicting Body tail pixels for Fire Lizard, Lizard, Merman, Furry,

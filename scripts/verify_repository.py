@@ -196,10 +196,9 @@ assert H(R/'game/index.html')==m['entryHTMLSHA256']
 title=f'MUTTS Pixel Generator [{m["version"]}]'
 assert f'<title>{title}</title>' in (R/'game/index.html').read_text()
 assert f'productName: "{title}"' in (R/'game/index.html').read_text()
-assert f'productTitle = "{title}"' in (R/'main.go').read_text()
 assert (R/'game/Changelog.txt').read_text().startswith(title)
 # Imported traces retain their original producer identity.
 for f in (R/'diagnostics/v88').glob('PixelHero-v88-IdleAutoHandTrace*.json'):
  assert json.loads(f.read_text())['result']['build']=='Pixel Hero Maker [v.88]'
 print('PASS v107 Web manifest, product titles, source references, and diagnostics')
-print('NOTE: no user/gameplay or Windows GUI testing performed by this script')
+print('NOTE: no browser gameplay testing performed by this script')
