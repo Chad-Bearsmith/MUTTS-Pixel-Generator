@@ -1,3 +1,7 @@
+MUTTS Pixel Generator [v.109] — Armed Body animation frames
+- Reconnect Werewolf, Furry and Merman tails in 28 armed animation poses using the selected Body swatch.
+- The public preview and PNG export continue to use the first idle frame.
+
 MUTTS Pixel Generator [v.108] — Startup display
 - Reveal the editor on the first Unity player draw after the preset controls are removed.
 - Remove the mobile template warning that appeared on successful launches.

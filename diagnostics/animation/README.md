@@ -1,5 +1,23 @@
 # Armed Body tails during animation
 
+## v.109 player results
+
+All 28 Bolt-equipped poses flagged by the original tail check now connect the surviving Body tail to the torso in the Unity-built atlas. This includes 16 Werewolf, 6 Furry and 6 Merman poses. The public preview and PNG export still display the first idle frame.
+
+The width, height and slope of each join follow the surviving tail and torso in that pose. Every filled Bolt site was empty in the original Body source and armed render, and inside the matched unarmed silhouette. The short joins reconstruct the hidden artwork using the selected Body’s outline and shade. They use the same two color donors as the accepted first-idle correction. The builder supplies the private Body copy and original firearm, and bypasses the repair for Alien Armor.
+
+[Before and after during Unity playback](v109-playback.png) · [Per-pose pixel fixtures](v109-tail-fixtures.json)
+
+The playback image shows the Body and Bolt drawn in the same Unity frame with the two Animator components enabled in a test scene. Labels identify the atlas row and frame. In the fixtures, coordinates are tile-local and measured from the top left. Each string represents one row. `#` marks existing Body art, `.` marks an empty control, `O` is a new outline pixel and `S` is a new shade pixel.
+
+Across the original 226 equipment comparisons, 174 full atlases were byte-identical to v.108. The other 52 differed only at the listed repair sites, with 2,248 previously transparent pixels filled in total. The earlier six candidate poses also matched their previous captures across the tested outfits.
+
+The firearm sweep covered all 23 nonempty Firearm dropdown options. All 644 affected Body/pose/firearm combinations had visible tail and torso source pixels in the same connected component. A second set of controls used Body swatch indices 4, 12 and 19 with Bolt, E-11 and no firearm, including layered outfits. The repaired colors matched the same Body’s live idle donors in each observed change. Unarmed and Alien Armor controls matched v.108 byte for byte.
+
+In separate layer-order tests, Angel Armor retained all 131 independently identified foreground pixels at would-be repair sites. Small Backpack alone stayed behind the tail at all 140 overlapping sites across the three Bodies. The full comparison included a stacked outfit with Angel Armor, Santa Hood Beard, Cape, Small Backpack and Blue Shield.
+
+## v.108 investigation
+
 The v.108 public player uses the first idle frame. These captures come from a separate Chromium WebGL test build using the v.107 native player and startup swatches. The experiment re-enabled the two Unity Animator components for playback. The native rebuild supplied a private Body copy and the original firearm atlas to the candidate helper, and skipped Alien Armor.
 
 [Atlas pose comparison](bolt-tail-poses.png) · [Pose coordinates](bolt-tail-poses.csv) · [Furry push playback](furry-push.png) · [Outfit comparisons](atlas-controls.csv)
