@@ -1,5 +1,13 @@
 # Animation correction evidence
 
+## v.132 animated preview
+
+The native Unity dropdown above the character selects 23 animations. Both original Animators run in the editor. Walk, Run and Climb play in place. Fire and Power Fire use the original firing action, including its check for a visible firearm. The character, detached gun and effects share one viewport transform. The PNG exporter continues to capture first-idle artwork on each outfit rebuild.
+
+- **Rendered frames.** On the default Human, Idle 1 occupied the same 48 × 64 design pixels centered over the shadow as v.131. All 15 Walk, Climb, Shot, Block and Die character draws on a Merman with Alien, Small Backpack, Blue Shield and Bolt matched the corresponding native atlas pixels after blending. The four Shot and two Block tiles matched the same outfit with the firearm cleared. Bolt and Stels Pistol differed in Die 1 and matched in Die 2 and 3.
+- **Equipment and effects.** Desktop Chromium played all 23 menu choices on the default Human and the layered Merman. Six actions were also sampled on Werewolf with Angel and Stels Pistol and on Furry with Bow and Cape. The four armed Walk frames each included a separate gun draw. Shot and Block had none. Armed Fire and Power Fire each displayed their three native muzzle sprites. Both unarmed firing choices produced no muzzle draw.
+- **Editor and export.** Actual mouse and emulated Android touch selections played Walk, exported the same idle PNG, randomized the equipment, and reset the Human and its preview. Hiding Body, Eyes and Head yielded a transparent PNG. A separate two-tab desktop run switched away during loading. The canvas stayed hidden in the background and was revealed after returning to the editor.
+
 ## v.131 Body visibility and empty outfits
 
 On v.130, clicking the Body eye on the starting Human left the previous sprite on screen. Unity tried to copy an absent arm texture, and the rebuild stopped. Skipping that copy exposed a second error when the last visible layer was hidden. The builder now copies an arm only when one is present and uploads a transparent texture when its layer list is empty.

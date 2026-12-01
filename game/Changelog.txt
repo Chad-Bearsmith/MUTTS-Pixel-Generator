@@ -1,3 +1,6 @@
+MUTTS Pixel Generator [v.132] — Animated character preview
+- Select a Unity animation above the character to play it in place. Reset returns to Idle. Export saves the first idle frame.
+
 MUTTS Pixel Generator [v.131] — Body visibility and empty outfits
 - Hiding Body updates the preview and export. Hiding the last visible item produces a transparent sprite.
 

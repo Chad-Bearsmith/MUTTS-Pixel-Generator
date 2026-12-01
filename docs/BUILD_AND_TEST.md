@@ -22,7 +22,7 @@ On Windows, run these from the project root in PowerShell with `py` or `python` 
 
 ## Native helper rebuild (only when deliberately modifying its C source)
 
-Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.131.
+Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.132.
 
 Example toolchain commands (Linux/macOS compatible shell, adjust for your Clang installation):
 
@@ -68,7 +68,7 @@ zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -W
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_arm_details_v128.wasm prototype/native_arm_details_v128.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_jump_wrist_v129.wasm prototype/native_jump_wrist_v129.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_block_mask_v130.wasm prototype/native_block_mask_v130.c
-python scripts/patch_native_player_v131.py
+python scripts/patch_native_player_v132.py
 python scripts/verify_repository.py
 python scripts/run_tests.py --full
 ```
@@ -138,6 +138,8 @@ The v.129 fixture checks the four wrists, original reptilian heads, hidden head,
 The v.130 fixture checks all eight original mask silhouettes, swatched colors, immutable source textures, changed clones and controls.
 
 The v.131 test executes both optional arm-copy guards taken from the current builder. The private composition routine accepts an empty managed list and uploads the transparent atlas through its existing path.
+
+The v.132 patch exposes the existing Unity Animator and dropdown methods and captures CharacterControls at startup. The player enables the scene Animators after editor initialization. The viewport scales Unity's character, detached firearm and effects draws together. Export reads the first idle tile independently. Run `python tests/test_preview_browser.py` with Playwright Chromium and Pillow installed to exercise the Unity menu, mouse and touch input, Reset, Randomize, visibility and PNG downloads. Use `--chromium` to select an installed Chromium executable or `--url` to run against Pages.
 
 ## Native tests are not gameplay tests
 

@@ -1,6 +1,6 @@
 # MUTTS Pixel Generator
 
-**Current Build: `MUTTS Pixel Generator [v.131]`**
+**Current Build: `MUTTS Pixel Generator [v.132]`**
 
 GitHub Pages is the only official distribution of the generator.
 

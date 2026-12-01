@@ -1,4 +1,7 @@
-MUTTS Pixel Generator [v.131]
+MUTTS Pixel Generator [v.132]
+
+Choose a pose from the animation menu above the character. The preview plays
+in place. With the menu focused, Left and Right change animations.
 
 Use Randomize above Export to roll items and color swatches for all visible
 categories. A roll can equip either a melee weapon or a firearm.

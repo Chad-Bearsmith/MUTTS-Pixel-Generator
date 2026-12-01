@@ -5,4 +5,10 @@ body{display:flex;align-items:flex-start;justify-content:center;padding:16px 0 0
 #unity-canvas{width:960px;height:600px;display:block;image-rendering:pixelated}
 #unity-loading-bar{z-index:20}#unity-warning{z-index:21}
 #unity-footer{display:none}
-@media(max-width:990px){#unity-container.unity-desktop{transform-origin:top center;max-width:100vw}#unity-canvas{max-width:100vw;height:auto;aspect-ratio:8/5}}
+/* Keep the entire Unity panel and its touch targets visible in either orientation. */
+#unity-container.unity-mobile{position:relative;width:min(100vw,calc((100dvh - 16px) * 1.6));height:auto;aspect-ratio:8/5;margin:0 auto}
+.unity-mobile #unity-canvas{width:100%;height:100%}
+@media(max-width:990px){
+ #unity-container.unity-desktop{width:min(960px,100vw);height:auto;aspect-ratio:8/5}
+ #unity-container.unity-desktop #unity-canvas{width:100% !important;height:auto !important;aspect-ratio:8/5}
+}

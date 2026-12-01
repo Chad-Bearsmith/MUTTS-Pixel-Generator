@@ -41,7 +41,7 @@ async function testStartup(index, build, userAgent = '') {
     const settle = () => new Promise(resolve => setImmediate(resolve));
     await settle();
     assert.equal(canvas.style.visibility, 'hidden');
-    if (build !== 131) {
+    if (build !== 132) {
         assert.equal(connected, false);
         assert.equal(loadingBar.style.display, 'none');
         assert.match(warning.children[0].textContent, /Refresh the page/);
@@ -63,13 +63,13 @@ async function testStartup(index, build, userAgent = '') {
 async function main() {
     const index = source('index.html');
     const scripts = [...index.matchAll(/<script src="([^"]+)"><\/script>/g)].map(match => match[1]);
-    const release = '?build=131';
+    const release = '?build=132';
     assert.deepEqual(scripts, ['offline-ui.js', 'mutts-static-idle.js', 'mutts-sprite-atlas.js', 'mutts-randomize.js'].map(name => name + release));
-    assert(index.includes('<title>MUTTS Pixel Generator [v.131]</title>'));
+    assert(index.includes('<title>MUTTS Pixel Generator [v.132]</title>'));
     for (const asset of ['loader.js', 'framework.js', 'wasm', 'data']) assert(index.includes('/WebGL.' + asset + release));
-    await testStartup(index, 130);
     await testStartup(index, 131);
-    await testStartup(index, 131, 'Android');
+    await testStartup(index, 132);
+    await testStartup(index, 132, 'Android');
     assert(!index.includes('<button'));
     assert.deepEqual([...index.matchAll(/<canvas id="([^"]+)"/g)].map(match => match[1]), ['unity-canvas']);
     assert(index.includes("form-action 'none'"));
@@ -87,7 +87,6 @@ async function main() {
 
     const listeners = new Map(), windowEvents = new Map(), downloads = [], requests = [];
     const context2D = { clearRect() {}, putImageData() {}, drawImage() {} };
-    const unityVAO = {};
     class WebGL {
         constructor(id = 'unity-canvas') {
             this.canvas = { id, addEventListener: (name, listener) => { this.onRestored = listener; } };
@@ -102,43 +101,21 @@ async function main() {
             this.drawingBufferWidth = 960;
             this.drawingBufferHeight = 600;
             this.draws = 0;
-            this.previews = 0;
-            this.vao = unityVAO;
-            this.depth = true;
+            this.viewportsAtDraw = [];
         }
         activeTexture() {}
         bindTexture() {}
         bindFramebuffer() {}
         useProgram(program) { this.currentProgram = program; }
-        getProgramParameter(program, key) { return key === this.LINK_STATUS ? !this.failLink : program.uniforms.length; }
+        getProgramParameter(program) { return program.uniforms.length; }
         getActiveUniform(program, index) { return { name: program.uniforms[index] }; }
-        createProgram() { return { preview: true }; }
-        createShader() { return {}; }
-        shaderSource(_shader, source) { if (source.includes('gl_Position')) this.vertexSource = source; }
-        compileShader() {}
-        attachShader() {}
-        deleteShader() {}
-        linkProgram() {}
-        deleteProgram() {}
-        createVertexArray() { return {}; }
-        getUniformLocation(_program, name) { return name; }
-        uniform1f(name, value) { this[name] = value; }
-        bindVertexArray(vao) { this.vao = vao; }
-        getParameter() { return this.vao; }
-        isEnabled() { return this.depth; }
-        enable() { this.depth = true; }
-        disable() { this.depth = false; }
+        viewport(...rect) { this.rect = rect; }
         texImage2D(...args) { this.lastUpload = args; return 'uploaded'; }
         texSubImage2D(...args) { this.lastUpload = args; return 'uploaded'; }
-        drawArrays(mode, start, count) {
-            if (this.currentProgram?.preview) {
-                assert.deepEqual([mode, start, count], [this.TRIANGLE_STRIP, 0, 4]);
-                assert.notEqual(this.vao, unityVAO);
-                assert.equal(this.depth, false);
-                this.previews++;
-            } else {
-                this.draws++;
-            }
+        drawArrays() {
+            this.draws++;
+            this.viewportsAtDraw.push(this.rect);
+            if (this.failDraw) throw Error('draw failed');
         }
     }
     class XHR {
@@ -182,7 +159,7 @@ async function main() {
         document.currentScript = { src: new URL(name, location.href).href };
         vm.runInContext(source(name.split('?')[0]), sandbox, { filename: name });
     }
-    assert.equal(window.MUTTSRandomize.build, 131);
+    assert.equal(window.MUTTSRandomize.build, 132);
     let tabHandled = false;
     windowEvents.get('keydown')({ key: 'Tab', stopImmediatePropagation() { tabHandled = true; } });
     assert(tabHandled, 'Unity cannot capture browser Tab navigation');
@@ -193,7 +170,7 @@ async function main() {
     xhr.withCredentials = true;
     xhr.send();
     assert.equal(xhr.withCredentials, false);
-    for (const target of ['https://other.test/', 'Build/WebGL.data?token=example', 'Build/WebGL.data?build=130', 'Build/WebGL.data', './index.html']) {
+    for (const target of ['https://other.test/', 'Build/WebGL.data?token=example', 'Build/WebGL.data?build=131', 'Build/WebGL.data', './index.html']) {
         await assert.rejects(window.fetch(target));
         assert.throws(() => xhr.open('GET', target));
     }
@@ -218,6 +195,8 @@ async function main() {
     let playerDrawn = false;
     window.MUTTSSpriteAtlas.nextPlayerDraw().then(() => { playerDrawn = true; });
     const gl = new WebGL();
+    const originalViewport = [0, 0, 960, 600];
+    gl.viewport(...originalViewport);
     const sprite = { uniforms: ['_Flip', '_RendererColor'] };
     const atlas = {};
     const raw = new Uint8Array(576 * 928 * 4);
@@ -243,30 +222,26 @@ async function main() {
     gl.drawArrays();
     await Promise.resolve();
     assert.equal(playerDrawn, true);
-    assert.equal(gl.draws, 2, 'idle quad replaces the scene body draw');
-    assert.equal(gl.previews, 2);
-    assert.equal(gl.viewportAspect, 960 / 600);
-    assert(gl.vertexSource.includes('vec2(112.0, 204.0) + uv * 256.0'));
-    assert.equal(gl.currentProgram, sprite);
-    assert.equal(gl.vao, unityVAO);
-    assert.equal(gl.depth, true);
+    const previewViewport = [-16, -21, 1024, 640];
+    assert.deepEqual(gl.viewportsAtDraw, [originalViewport, originalViewport, previewViewport, previewViewport]);
+    assert.deepEqual(gl.rect, originalViewport);
     gl.bindTexture(gl.TEXTURE_2D, {});
     gl.drawArrays();
-    assert.equal(gl.draws, 2, 'separate firearm draw is suppressed');
-    assert.equal(gl.previews, 2, 'the firearm does not issue a duplicate quad');
+    assert.deepEqual(gl.viewportsAtDraw.at(-1), previewViewport, 'separate firearm uses the same preview transform');
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, {});
     gl.drawArrays();
-    assert.equal(gl.draws, 3, 'offscreen sprite draws are preserved');
+    assert.deepEqual(gl.viewportsAtDraw.at(-1), originalViewport, 'offscreen draws retain the native transform');
     gl.bindFramebuffer(gl.FRAMEBUFFER, undefined);
     gl.drawArrays();
-    assert.equal(gl.draws, 3, 'Unity may omit the binding when restoring the screen framebuffer');
+    assert.deepEqual(gl.viewportsAtDraw.at(-1), previewViewport);
     gl.useProgram({ uniforms: ['_Flip', '_RendererColor', '_ClipRect'] });
     gl.drawArrays();
-    assert.equal(gl.draws, 4, 'Unity UI draws are preserved');
+    assert.deepEqual(gl.viewportsAtDraw.at(-1), originalViewport, 'Unity controls keep their viewport');
     const other = new WebGL('other-canvas');
+    other.viewport(...originalViewport);
     other.useProgram(sprite);
     other.drawArrays();
-    assert.equal(other.draws, 1, 'other canvases keep their sprite draws');
+    assert.deepEqual(other.viewportsAtDraw, [originalViewport]);
     const spriteIndex = (19 * 64 + 27) * 4;
     assert.deepEqual(Array.from(window.MUTTSSpriteAtlas.idleFrame().slice(spriteIndex, spriteIndex + 4)), [37, 91, 205, 255]);
     gl.bindTexture(gl.TEXTURE_2D, atlas);
@@ -274,21 +249,17 @@ async function main() {
     raw.set([88, 99, 110, 255], ((927 - 64 - 23) * 576 + 30) * 4);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 576, 928, gl.RGBA, gl.UNSIGNED_BYTE, raw);
     assert.equal(gl.lastUpload[8], raw);
-    gl.drawingBufferWidth = 720;
+    gl.viewport(0, 0, 720, 600);
     gl.useProgram(sprite);
     gl.drawArrays();
-    assert.equal(gl.viewportAspect, 720 / 600);
-    assert(gl.vertexSource.includes('vec2(112.0, 204.0) + uv * 256.0'));
+    assert.deepEqual(gl.viewportsAtDraw.at(-1), [-8, -21, 768, 640]);
+    assert.deepEqual(gl.rect, [0, 0, 720, 600]);
     assert.deepEqual(Array.from(window.MUTTSSpriteAtlas.idleFrame().slice(spriteIndex, spriteIndex + 4)), [50, 60, 70, 255]);
 
-    const fallback = new WebGL();
-    fallback.failLink = true;
-    fallback.bindTexture(fallback.TEXTURE_2D, {});
-    fallback.useProgram(sprite);
-    fallback.texImage2D(fallback.TEXTURE_2D, 0, fallback.RGBA, 576, 928, 0, fallback.RGBA, fallback.UNSIGNED_BYTE, raw);
-    fallback.drawArrays();
-    assert.equal(fallback.draws, 1, 'the scene still draws if the shader fails');
-    assert.equal(fallback.previews, 0);
+    gl.failDraw = true;
+    assert.throws(() => gl.drawArrays(), /draw failed/);
+    assert.deepEqual(gl.rect, [0, 0, 720, 600]);
+    gl.failDraw = false;
 
     assert.equal(window.MUTTSExport.download(), true);
     assert.deepEqual(downloads, [{ name: 'SpriteSheet.png', url: 'data:image/png;base64,dGVzdA==' }]);

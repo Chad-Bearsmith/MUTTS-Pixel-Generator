@@ -64,6 +64,24 @@ for (const [j, [label, names]] of Object.entries(catalogs).entries()) {
     }
 }
 
+const selector = 24000, selectorOptions = 24100, optionArray = 24200;
+const sourceOptions = rows.get('Weapon').options;
+write(sourceOptions + 8, 25000);
+write(selectorOptions + 8, optionArray);
+write(selectorOptions + 12, 32);
+for (let i = 0; i < 32; ++i) {
+    write(optionArray + 16 + 4 * i, 26000 + 16 * i);
+    write(25016 + 4 * i, 27000 + 16 * i);
+}
+const character = 28000, builder = 28100, controlsPointer = 28200, firearm = 28300;
+write(120, builder);
+write(builder + 12, character);
+write(character + 16, 28400);
+write(character + 24, firearm);
+write(firearm + 16, 28500);
+write(controlsPointer + 12, character);
+let animation = 0;
+const states = [];
 const events = [], frames = [], activation = [], destroyed = [], captions = [], positions = [];
 let focus, selectedObject, first, draws, error, clones = 0, downloads = 0;
 const batch = { value: 0 };
@@ -81,6 +99,15 @@ const inBatch = (event, ...args) => {
     events.push([event, ...args]);
 };
 const asm = {
+    mutts_character_controls: {value: controlsPointer},
+    mutts_enable_behaviour: () => {},
+    mutts_animator_hash: ptr => String.fromCharCode(...chars.subarray((ptr+12)/2, (ptr+12)/2+words[(ptr+8)/4])),
+    mutts_animator_has_state: () => true,
+    mutts_animator_play: (_animator, name, layer, time) => states.push([name, layer, time]),
+    mutts_option_text: () => {},
+    mutts_option_image: () => {},
+    mutts_refresh_dropdown: () => {},
+    mutts_anchor_min: () => {}, mutts_anchor_max: () => {}, mutts_pivot: () => {}, mutts_rect_size: () => {},
     mutts_armor_map: {value: 0},
     mutts_helmet_map: {value: 0},
     mutts_editor: {value: 100},
@@ -108,6 +135,7 @@ const asm = {
     mutts_component: (object, type) => ({'10144,1': 10200, '10112,2': 10208, '10176,1': 10216, '10184,1': 10232})[[object, type]],
     mutts_get_text: () => exportCaption,
     mutts_instantiate: (original, parent, worldPositionStays) => {
+        if (original === rows.get('Weapon').dropdown) return selector;
         assert.deepEqual([original, parent, worldPositionStays], [10208, 10064, 0]);
         return 10224 + 16 * clones++;
     },
@@ -133,6 +161,7 @@ const asm = {
         else { assert.equal(pointer, 10224); pending.value++; }
     },
     mutts_dropdown_value: dropdown => {
+        if (dropdown === selector) return animation;
         const label = [...rows].find(([, r]) => r.dropdown === dropdown)[0];
         return label in catalogs ? 0 : layers.indexOf(label);
     },
@@ -144,10 +173,10 @@ const asm = {
         assert.equal(batch.value, 1);
         floats.set(floats.subarray(rgba / 4, rgba / 4 + 4), (row + 40) / 4);
     },
-    mutts_get_options: pointer => lookup('dropdown', pointer).options,
+    mutts_get_options: pointer => pointer === selector ? selectorOptions : lookup('dropdown', pointer).options,
     mutts_get_swatches: pointer => lookup('controls', pointer).swatches,
     mutts_hide_options: dropdown => inBatch('close', dropdown),
-    mutts_select_item: (dropdown, index) => inBatch('select', dropdown, index),
+    mutts_select_item: (dropdown, index) => dropdown === selector ? animation = index : inBatch('select', dropdown, index),
     mutts_press_swatch: button => {
         if (error) throw Error('test failure');
         inBatch('swatch', button);
@@ -167,7 +196,7 @@ const window = {
 };
 vm.runInNewContext(script, {
     window,
-    document: {getElementById: id => id === 'unity-canvas' && canvas},
+    document: {addEventListener() {}, getElementById: id => id === 'unity-canvas' && canvas},
     requestAnimationFrame: fn => frames.push(fn),
     Math: {random: () => draws++ === 0 ? first : .999, floor: Math.floor, min: Math.min, max: Math.max},
     console: {error() {}},
@@ -200,7 +229,7 @@ assert.equal(asm.mutts_random_button.value, 10224);
 assert.equal(asm.mutts_reset_button.value, 10240);
 assert.equal(asm.mutts_export_button.value, 10208);
 assert.deepEqual(captions, ['Randomize', 'Reset']);
-assert.deepEqual(positions, [[10032, 0, 97], [10040, 0, 169]]);
+assert.deepEqual(positions, [[10032, 0, 97], [10040, 0, 169], [10040, 0, 290]]);
 window.MUTTSRandomize.submit('Enter');
 assert.equal(pending.value, 0);
 focus();
@@ -262,6 +291,14 @@ for (const [i, {row}] of [...rows.values()].entries()) {
     assert.equal(words[(row + 36) / 4], 0);
     assert.deepEqual([...floats.subarray((row + 40) / 4, (row + 56) / 4)], [1, 1, 1, 1]);
 }
+window.MUTTSRandomize.submit('ArrowUp');
+window.MUTTSRandomize.submit('ArrowRight');
+assert.equal(animation, 1);
+frames.shift()(1000);
+assert.deepEqual(states.at(-1), ['Base Layer.Ready', 0, 0]);
+window.MUTTSRandomize.submit('ArrowLeft');
+frames.shift()(1500);
+assert.deepEqual(states.at(-1), ['Base Layer.Idle', 0, 0]);
 error = true;
 pending.value++;
 frames.shift()();

@@ -176,6 +176,108 @@
     }
   }
 
+  function managedString(module, value) {
+    const string = module.asm.mutts_alloc_string(value.length, 0);
+    for (let i = 0; i < value.length; i++) module.HEAPU16[(string + 12) / 2 + i] = value.charCodeAt(i);
+    return string;
+  }
+
+  // Times are in seconds from the character's original controller and clips.
+  // Short actions hold their last pose briefly so that the end is visible.
+  const animations = [
+    ['Idle', 1], ['Ready', 0.5], ['Walk', 0.5], ['Run', 0.4], ['Jump', 1/6],
+    ['Fall', 0], ['Land', 1/12], ['Climb', 1/3], ['Roll', 0.6], ['GetDown', 1/12],
+    ['Crouch', 0], ['Crawl', 0.5], ['StandUp', 1/6], ['Push', 1/3],
+    ['Jab', 0.25], ['Slash', 1/3], ['Shot', 1/3], ['Block', 1/3], ['Fire', 1/12],
+    ['Power Fire', 0.1], ['Hit', 0.1], ['Heal', 0.1], ['Die', 1/6],
+  ];
+  const looping = new Set(['Idle', 'Ready', 'Walk', 'Run', 'Climb', 'Crawl']);
+
+  function createSelector(module, layers, panel, coordinates) {
+    const a = module.asm;
+    const source = word(module, layers.get('Weapon').controls, 20);
+    const selector = a.mutts_instantiate(source, panel, 0, 0);
+    const options = a.mutts_get_options(selector, 0);
+    const original = a.mutts_get_options(source, 0);
+    const list = word(module, options, 8);
+    const sourceList = word(module, original, 8);
+    if (options === original || list === sourceList || word(module, options, 12) < animations.length) {
+      throw Error('Unity animation menu could not be initialized.');
+    }
+    for (let i = 0; i < animations.length; i++) {
+      const item = word(module, list, 16 + 4 * i);
+      if (item === word(module, sourceList, 16 + 4 * i)) throw Error('Shared Unity menu option.');
+      const caption = animations[i][0].replace('GetDown', 'Sit Down').replace('StandUp', 'Stand Up');
+      a.mutts_option_text(item, managedString(module, caption), 0);
+      a.mutts_option_image(item, 0, 0);
+    }
+    module.HEAPU32[(options + 12) / 4] = animations.length;
+    module.HEAPU32[(options + 16) / 4]++;
+    a.mutts_select_item(selector, 0, 0);
+    a.mutts_refresh_dropdown(selector, 0);
+    const rect = a.mutts_transform(selector, 0);
+    const pair = (method, x, y) => {
+      module.HEAPF32.set([x, y], coordinates / 4);
+      method(rect, coordinates, 0);
+    };
+    pair(a.mutts_anchor_min, 0.5, 0.5);
+    pair(a.mutts_anchor_max, 0.5, 0.5);
+    pair(a.mutts_pivot, 0.5, 0.5);
+    pair(a.mutts_rect_size, 280, 56);
+    // Coordinates are relative to the preview panel center.
+    pair(a.mutts_set_position, 0, 290);
+    return selector;
+  }
+
+  function connectPlayback(module, selector) {
+    const a = module.asm;
+    const builder = word(module, a.mutts_editor.value, 20);
+    const character = word(module, builder, 12);
+    const animator = word(module, character, 16);
+    const firearm = word(module, character, 24);
+    const gunAnimator = word(module, firearm, 16);
+    const controls = a.mutts_character_controls.value;
+    if (!controls || word(module, controls, 12) !== character) throw Error('Unity preview character was not found.');
+    a.mutts_enable_behaviour(animator, 1, 0);
+    a.mutts_enable_behaviour(gunAnimator, 1, 0);
+    const state = (layer, name) => {
+      const hash = a.mutts_animator_hash(managedString(module, (layer ? 'Fx' : 'Base') + ' Layer.' + name), 0);
+      if (!a.mutts_animator_has_state(animator, layer, hash, 0)) throw Error('Missing Unity animation ' + name);
+      return hash;
+    };
+    const hashes = animations.map(([name]) =>
+      state(name === 'Heal' || name === 'Hit' ? 1 : 0, name === 'Power Fire' ? 'Fire' : name));
+    const fxIdle = state(1, 'Idle');
+    const ready = hashes[1];
+    let selected = -1, start = 0, lastShot = -Infinity;
+    document.addEventListener('visibilitychange', () => { selected = -1; });
+    return now => {
+      if (document.hidden) return;
+      const index = a.mutts_dropdown_value(selector, 0);
+      const [name, duration] = animations[index];
+      if (index !== selected) {
+        start = now;
+        selected = index;
+        lastShot = -Infinity;
+        a.mutts_animator_play(animator, fxIdle, 1, 0, 0);
+      }
+      const elapsed = (now - start) / 1000;
+      if (name === 'Fire' || name === 'Power Fire') {
+        a.mutts_animator_play(animator, ready, 0, elapsed % 0.5 * 2, 0);
+        if (now - lastShot >= 900) {
+          a.mutts_preview_fire(controls, Number(name === 'Power Fire'), 0);
+          lastShot = now;
+        }
+        return;
+      }
+      const effect = name === 'Hit' || name === 'Heal';
+      const cycle = duration + (looping.has(name) ? 0 : 0.45);
+      const t = duration ? Math.min(1, (elapsed % cycle) / duration) : 0;
+      if (effect) a.mutts_animator_play(animator, hashes[0], 0, elapsed % 1, 0);
+      a.mutts_animator_play(animator, hashes[index], effect ? 1 : 0, t, 0);
+    };
+  }
+
   function createButtons(module, layers) {
     const a = module.asm;
     const {controls} = layers.get('Cape');
@@ -214,7 +316,7 @@
     const coordinates = module._malloc(8);
     if (!coordinates) throw Error('Could not initialize the Unity action buttons.');
     try {
-      return ['Randomize', 'Reset'].map((caption, i) => {
+      const buttons = ['Randomize', 'Reset'].map((caption, i) => {
         const button = a.mutts_instantiate(original, panel, 0, 0);
         if (!button) throw Error('Could not clone the Unity Export button.');
         const rect = a.mutts_transform(button, 0);
@@ -224,11 +326,10 @@
         a.mutts_set_position(rect, coordinates, 0);
         const child = a.mutts_child(rect, 0, 0);
         const label = a.mutts_component(a.mutts_game_object(child, 0), labelType, 0);
-        const string = a.mutts_alloc_string(caption.length, 0);
-        for (let j = 0; j < caption.length; ++j) module.HEAPU16[(string + 12) / 2 + j] = caption.charCodeAt(j);
-        a.mutts_set_text(label, string, 0);
+        a.mutts_set_text(label, managedString(module, caption), 0);
         return button;
       });
+      return [...buttons, createSelector(module, layers, panel, coordinates)];
     } finally {
       module._free(coordinates);
     }
@@ -247,15 +348,17 @@
     const layers = controlsFor(module, a.mutts_editor.value);
     consolidateOptions(module, layers);
     const defaults = startupOptions(module, layers);
-    const [randomButton, resetButton] = createButtons(module, layers);
+    const [randomButton, resetButton, selector] = createButtons(module, layers);
     a.mutts_random_button.value = randomButton;
     a.mutts_reset_button.value = resetButton;
     const randomObject = a.mutts_game_object(randomButton, 0);
     const resetObject = a.mutts_game_object(resetButton, 0);
     const exportButton = a.mutts_export_button.value;
     const exportObject = a.mutts_game_object(exportButton, 0);
-    const buttons = [resetButton, randomButton, exportButton];
-    const objects = [resetObject, randomObject, exportObject];
+    const play = connectPlayback(module, selector);
+    const selectorObject = a.mutts_game_object(selector, 0);
+    const buttons = [selector, resetButton, randomButton, exportButton];
+    const objects = [selectorObject, resetObject, randomObject, exportObject];
     const focusButton = object => {
       const events = a.mutts_event_system(0);
       if (events) a.mutts_set_selected(events, object, 0);
@@ -265,20 +368,24 @@
     });
     submit = key => {
       const moving = key === 'ArrowUp' || key === 'ArrowDown';
-      if (!moving && key !== 'Enter' && key !== ' ') return;
+      if (!moving && !['ArrowLeft', 'ArrowRight', 'Enter', ' '].includes(key)) return;
       const events = a.mutts_event_system(0);
       if (!events) return;
       const selected = objects.indexOf(a.mutts_selected(events, 0));
       if (moving) {
-        const next = selected < 0 ? (key === 'ArrowUp' ? 0 : 1) :
+        const next = selected < 0 ? (key === 'ArrowUp' ? 1 : 2) :
           Math.max(0, Math.min(objects.length - 1, selected + (key === 'ArrowUp' ? -1 : 1)));
         focusButton(objects[next]);
-      } else if (selected >= 0) {
+      } else if (selected === 0) {
+        const delta = key === 'ArrowLeft' ? -1 : 1;
+        a.mutts_select_item(selector, (a.mutts_dropdown_value(selector, 0) + delta + animations.length) % animations.length, 0);
+      } else if (selected >= 0 && (key === 'Enter' || key === ' ')) {
         a.mutts_submit(buttons[selected], 0, 0);
       }
     };
-    const poll = () => {
+    const poll = now => {
       requestAnimationFrame(poll);
+      play(now);
       if (a.mutts_export_pending.value) {
         a.mutts_export_pending.value = 0;
         window.MUTTSExport.download();
@@ -293,8 +400,12 @@
       }
       const action = resetting ? 'Reset' : 'Randomize';
       try {
-        if (resetting) reset(module, defaults);
-        else randomize(module);
+        if (resetting) {
+          a.mutts_select_item(selector, 0, 0);
+          reset(module, defaults);
+        } else {
+          randomize(module);
+        }
       } catch (error) {
         console.error(action + ' failed:', error);
         window.alert(action + ' could not finish.');
@@ -305,5 +416,5 @@
     requestAnimationFrame(poll);
   }
 
-  window.MUTTSRandomize = { build: 131, connect, submit: key => submit(key) };
+  window.MUTTSRandomize = { build: 132, connect, submit: key => submit(key) };
 })();

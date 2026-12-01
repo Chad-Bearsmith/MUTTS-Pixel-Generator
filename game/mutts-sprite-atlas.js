@@ -1,4 +1,4 @@
-/* Read the active Unity sprite's first idle tile for preview and PNG export. */
+/* Keep Unity's animated sprite draws together and capture the first idle tile for PNG export. */
 (() => {
   'use strict';
 
@@ -14,7 +14,7 @@
 
   function state(gl) {
     if (!contexts.has(gl)) {
-      contexts.set(gl, { unit: 0, bound: new Map(), program: null, sprite: false, screen: true });
+      contexts.set(gl, { unit: 0, bound: new Map(), sprite: false, screen: true, viewport: null });
       if (gl.canvas.id === 'unity-canvas') {
         gl.canvas.addEventListener('webglcontextrestored', () => {
           contexts.delete(gl);
@@ -67,83 +67,9 @@
     frames.set(texture, { frame, bounds });
   }
 
-  function createPreview(gl) {
-    // The preview slot is measured in the Unity canvas's 960×600 design space.
-    // The default naked Human occupies [26, 38) × [8, 24). Its horizontal
-    // midpoint and bottom edge anchor every outfit to the shadow at (240, 300).
-    const scale = 4;
-    const humanMidpoint = (26 + 38) / 2, humanBottom = 24;
-    const originX = 240 - humanMidpoint * scale, originY = 300 - humanBottom * scale;
-    const size = tile * scale;
-    const vertexSource = `#version 300 es
-      uniform float viewportAspect;
-      out vec2 uv;
-      void main() {
-        uv = vec2(gl_VertexID & 1, gl_VertexID >> 1);
-        vec2 p = vec2(${originX}.0, ${originY}.0) + uv * ${size}.0 - vec2(480.0, 300.0);
-        // Unity centers its design space and scales it by viewport height.
-        vec2 clip = p / vec2(300.0 * viewportAspect, -300.0);
-        gl_Position = vec4(clip, 0.0, 1.0);
-      }`;
-    const fragmentSource = `#version 300 es
-      precision highp float;
-      uniform sampler2D atlas;
-      in vec2 uv;
-      out vec4 pixel;
-      void main() {
-        ivec2 p = clamp(ivec2(uv * ${tile}.0), ivec2(0), ivec2(${tile - 1}));
-        vec4 rgba = texelFetch(atlas, ivec2(p.x, ${height - 1 - idleY} - p.y), 0);
-        pixel = vec4(rgba.rgb * rgba.a, rgba.a);
-      }`;
-    const program = gl.createProgram();
-    if (!program) return null;
-    for (const [type, source] of [[gl.VERTEX_SHADER, vertexSource], [gl.FRAGMENT_SHADER, fragmentSource]]) {
-      const shader = gl.createShader(type);
-      if (!shader) {
-        gl.deleteProgram(program);
-        return null;
-      }
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      gl.attachShader(program, shader);
-      gl.deleteShader(shader);
-    }
-    gl.linkProgram(program);
-    const vao = gl.getProgramParameter(program, gl.LINK_STATUS) && gl.createVertexArray();
-    if (vao) return {
-      program, vao,
-      aspect: gl.getUniformLocation(program, 'viewportAspect'),
-    };
-    gl.deleteProgram(program);
-    return null;
-  }
-
   const gl = window.WebGL2RenderingContext?.prototype;
   if (gl) {
-    const useProgram = gl.useProgram;
-    const drawArrays = gl.drawArrays;
-
-    function renderPreview(ctx, s, bounds) {
-      if (s.preview === undefined) s.preview = createPreview(ctx);
-      if (!s.preview) return false;
-      if (!bounds) return true;
-      const vao = ctx.getParameter(ctx.VERTEX_ARRAY_BINDING);
-      const depthTest = ctx.isEnabled(ctx.DEPTH_TEST);
-      // Unity's sprite pass is already blending premultiplied alpha. Use its
-      // bound atlas on unit 0 and leave its framebuffer, viewport and blend state in place.
-      try {
-        useProgram.call(ctx, s.preview.program);
-        ctx.uniform1f(s.preview.aspect, ctx.drawingBufferWidth / ctx.drawingBufferHeight);
-        ctx.bindVertexArray(s.preview.vao);
-        if (depthTest) ctx.disable(ctx.DEPTH_TEST);
-        drawArrays.call(ctx, ctx.TRIANGLE_STRIP, 0, 4);
-      } finally {
-        if (depthTest) ctx.enable(ctx.DEPTH_TEST);
-        ctx.bindVertexArray(vao);
-        useProgram.call(ctx, s.program);
-      }
-      return true;
-    }
+    const viewport = gl.viewport;
 
     function observe(name, update) {
       const original = gl[name];
@@ -154,6 +80,7 @@
         return result;
       };
     }
+    observe('viewport', (ctx, rect) => { state(ctx).viewport = rect; });
     observe('activeTexture', (ctx, [unit]) => { state(ctx).unit = unit - ctx.TEXTURE0; });
     observe('bindTexture', (ctx, [target, texture]) => {
       if (target === ctx.TEXTURE_2D) state(ctx).bound.set(state(ctx).unit, texture);
@@ -164,7 +91,6 @@
     });
     observe('useProgram', (ctx, [program]) => {
       const s = state(ctx);
-      s.program = program || null;
       s.sprite = isSpriteProgram(ctx, program);
     });
     observe('texImage2D', (ctx, args) => recordUpload(ctx, args, false));
@@ -182,10 +108,20 @@
             if (drawWaiters.length && !document.hidden) {
               for (const resolve of drawWaiters.splice(0)) resolve();
             }
-            if (renderPreview(this, s, frames.get(texture).bounds)) return;
-          } else if (s.preview && frames.has(activeTexture)) {
-            // Body's atlas already includes the firearm. Skip Unity's separate firearm draw.
-            return;
+          }
+          // Unity's orthographic camera shows 160 artwork pixels vertically.
+          // Resize all scene sprite passes about the standing Human's feet.
+          // UI and offscreen draws keep their original viewport.
+          const rect = s.viewport;
+          if (rect && rect[2] > 0 && rect[3] > 0 && activeTexture) {
+            const [x, y, w, h] = rect;
+            const scale = 16 / 15;
+            const dw = Math.round(w * scale), dh = Math.round(h * scale);
+            const anchorX = w / 2 - h * 0.4;
+            viewport.call(this, x + Math.round(anchorX * (1 - dw / w)),
+              y + Math.round(h / 2 * (1 - dh / h) - h / 600), dw, dh);
+            try { return draw.apply(this, args); }
+            finally { viewport.call(this, x, y, w, h); }
           }
         }
         return draw.apply(this, args);
