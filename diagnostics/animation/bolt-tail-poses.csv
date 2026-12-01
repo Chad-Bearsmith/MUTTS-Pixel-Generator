@@ -1,0 +1,29 @@
+body,row,frame,result,template_delta_x,template_delta_y
+Werewolf,1,2,open split,,
+Werewolf,2,1,connected by candidate,0,0
+Werewolf,3,1,open split,,
+Werewolf,3,2,open split,,
+Werewolf,3,3,open split,,
+Werewolf,6,1,open split,,
+Werewolf,7,1,open split,,
+Werewolf,7,2,open split,,
+Werewolf,7,3,open split,,
+Werewolf,9,1,open split,,
+Werewolf,11,1,open split,,
+Werewolf,11,2,open split,,
+Werewolf,12,1,open split,,
+Werewolf,12,2,open split,,
+Werewolf,13,1,open split,,
+Werewolf,14,1,open split,,
+Furry,2,1,connected by candidate,0,0
+Furry,2,2,open split,,
+Furry,7,1,connected by candidate,0,0
+Furry,7,2,connected by candidate,0,1
+Furry,7,3,connected by candidate,0,1
+Furry,12,2,open split,,
+Merman,2,1,connected by candidate,0,0
+Merman,2,2,open split,,
+Merman,3,1,open split,,
+Merman,3,2,open split,,
+Merman,3,3,open split,,
+Merman,7,2,open split,,
