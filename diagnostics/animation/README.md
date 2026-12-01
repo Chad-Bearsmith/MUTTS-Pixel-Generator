@@ -1,5 +1,14 @@
 # Animation correction evidence
 
+## v.130 face masks in Block 2
+
+The Human head moves down one pixel between Block 1 and Block 2. Eight Mask layers repeated their first pose at the old height. This put the Bandit Mask over the eyes and left an exposed strip beneath the Black Mask. The affected items are Anime Mask, Bandit Mask, Black Mask, Dark Mask, Iron Mask, Plague Doctor Mask, Shadow and Super Mask. Glass, Dracula and Terminator already move with the face. [Compare Block 1 and both versions of Block 2 for all eight masks](v130-block-masks.png)
+
+- **Source and equipment review.** The v.129 Unity sweep selected all 128 nonempty Hair, Mask, Ears, Helmet and Eyes entries individually, with the Head hidden on a Human. For the affected masks, the native texture chosen by the Mask row accounted for every changed visible pixel. Both original Block tiles had identical visible RGBA values. All ten ear items and all three control masks moved down one pixel in Block 2. Hair12 and Shadow also had an isolated source pixel in Climb 1, but neither changed the composed Human at that location in either climb pose.
+- **Repair.** The builder checks the selected Mask key, its source silhouette and agreement between the two original poses. It shifts the mask’s own swatched artwork on a private copy before foreground layers are composed. The source textures and the adjacent Block 1 tile retain their original pixels.
+- **Whole-sheet comparisons.** A private v.129 build loaded source textures with the eight Block 2 masks placed one pixel lower before composition. All 170 v.130 atlases from 85 selections matched that reference byte for byte. Exactly 100 sheets changed from v.129, exclusively in Block 2. The matrix included all 12 Mask choices, all 18 head types, all 25 Mask swatches across the eight repairs, hiding and restoring masks, and layered outfits with Alien, Hellsing, Small Backpack, Cape, Blue Shield and Revolver.
+- **Unity playback.** Across one outfit for each Mask choice including Empty, all 24 Block and 48 Shot character draws matched their reference after alpha blending.
+
 ## v.129 jump hands on mixed-head Lizard and Fire Lizard outfits
 
 The Lizard and Fire Lizard arm textures carry part of the snout contour in Jump 2 and Jump 3. With a Human head, the Fire Lizard could show a bright tooth-colored pixel on its raised hand. A glove could leave Body-colored pixels where the black glove edge belonged. The other 16 bodies all have the same outline and two-by-two shaded fist at this location. [Compare four mixed-head poses](v129-jump-wrists.png)

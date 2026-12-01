@@ -1,3 +1,6 @@
+MUTTS Pixel Generator [v.130] — Face mask alignment in Block 2
+- Lower eight masks by one pixel with the face in the second Block frame.
+
 MUTTS Pixel Generator [v.129] — Lizard jump hands on mixed-head outfits
 - Restore the front hand in Jump 2 and Jump 3 on Lizard and Fire Lizard bodies wearing a different, non-reptilian head. Keep both reptilian snout poses.
 
