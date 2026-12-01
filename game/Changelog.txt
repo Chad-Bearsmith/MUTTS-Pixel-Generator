@@ -1,3 +1,6 @@
+MUTTS Pixel Generator [v.118] — Space Back death pose
+- Keep Space Back visible behind the character in the middle Die frame, using its selected Back swatch.
+
 MUTTS Pixel Generator [v.117] — Stels Pistol blocking pose
 - Remove a second copy of the Stels Pistol from the first Block frame. The separate firearm draw supplies the pistol and gripping hand once.
 

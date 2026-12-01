@@ -1,5 +1,20 @@
 # Animation correction evidence
 
+## v.118 Space Back and the low stances
+
+Space Back disappeared during the middle Die frame on v.117. A Human wearing it matched an unequipped Human at every pixel in that frame. The original Back texture had 60 opaque pixels in Die 1, an empty Die 2, and 20 opaque pixels in Die 3. Each of the six other Back items repeats its own Die 1 artwork one pixel lower in Die 2.
+
+The v.118 builder verifies the selected Back item, its complete Die 1 silhouette and its empty Die 2 tile. It applies the same one-pixel shift to the item's own swatched artwork on a private copy before Unity composes the outfit. On a Human, 56 of the 60 restored pixels were visible. Nine showed through on the Furry + Angel + Cape + shield outfit and 29 on the Merman + Alien outfit. [Compare the three Die frames in private Unity playback](v118-space-back.png)
+
+For an independent reference, a private copy of the original Unity data supplied those 60 pixels in the Space Back texture. The v.117 builder using that reference and the v.118 builder using the unedited artwork produced identical full atlases for all 57 selections. The cases covered all 25 Back swatches, all 23 selectable firearms plus Empty, and every Back option. Against v.117 with the unedited artwork, all 951 changed pixels fell in Space Back's Die 2 tile. Seven control atlases matched throughout.
+
+### Crouch, crawl, stand, Hit and Die
+
+- **Movement and layers.** Hold Down, add Right to crawl, release Right, then release Down to stand. The original SitDown and StandUp clips travel between the first two Crawl sprites and Ready. Private playback covered all four low-stance tiles and all three Die tiles across 30 equipment selections, including Human, the five tailed Bodies, and layered armor, backpack and shield controls. All 210 Body draws matched the sampled atlas after alpha blending. All 60 armed low-stance firearm textures matched the original Bolt with the outfit's hand color. The three Die frames used the character atlas alone.
+- **Tails.** The five bare tailed Bodies passed the tail-to-torso connection check in all seven poses with Bolt. Alien Armor passed 1,068 tail-mask site checks across armed and unarmed outfits. Seven lizard pixels differed from the Human control. A second run removed the reviewed tail sites from the original lizard Body textures before Unity built the outfit. The Alien outfits matched that reference byte for byte. The corresponding outfits without Alien exposed the removed pixels.
+- **Hit.** The original Hit clip animates the SpriteRenderer's green and blue channels. In private playback, H produced a red flash on both a Human and a Merman wearing Alien, Blue Shield, Space Back and Bolt, then returned the Body to its ordinary colors. Across 13 sampled Hit and Ready draws, visible Body colors were within one 8-bit channel level of the predicted tint and alpha blend.
+- **Firearms during Die.** The original poses differ by item. Bolt and Pistol appear in Die 1 and disappear in Die 2. Revolver and Stels Pistol are absent in Die 1 as well. Shotgun remains visible in all three frames. [Compare the firearm poses on the same Human](v117-firearm-death-poses.png)
+
 ## v.117 Stels Pistol during Block
 
 In the first Block frame, v.116 drew the Stels Pistol twice. Drawing the five partially transparent grip pixels twice changed their final color. On the Human it also left an extra black edge. In the Furry + Angel + Hellsing + Cape outfit a black edge covered white equipment art. The separate firearm sprite and the firearm layer's Block 1 tile contained the same 46 original texels in the same positions, including the five hand markers.
