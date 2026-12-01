@@ -1,5 +1,13 @@
 # Animation correction evidence
 
+## v.128 arm artwork in five poses
+
+Two Dark Elf arm pixels covered the shading beneath the hand in Crouch, and two more did the same in Crawl 3. One Skeleton arm pixel covered the black outline in Crouch and one in Jab 1. The Vampire’s Jump 1 arm layer had a detached pixel 27 rows above the hand. Clearing these seven pixels on the private arm layer lets the outfit underneath supply the shading, outline or transparency. [Compare all five poses before and after](v128-arm-details.png)
+
+- **Source review.** The scan covered 47 occupied arm tiles across the 18 selectable bodies and compared their coverage with seven glove layers. It also surfaced body-specific contours on Lizard and Fire Lizard in Jump and on Demigod in Fire. The artwork comparison alone did not establish an error in those poses.
+- **Whole-sheet comparison.** A private v.127 player loaded source artwork with the seven pixels cleared before swatching and composition. All 206 v.128 atlases from 103 selections matched that reference byte for byte, including separate and merged firearm rendering. The selections covered ten armor choices including Empty, layered outfits with Bow, Blue Shield, Hellsing, Cape and Small Backpack, nine pairs of Body and Armor swatches, and Bolt, Revolver and Stels Pistol. Every change from v.127 was at one of the seven reviewed positions. All fourteen atlases from seven control bodies matched v.127 throughout.
+- **Unity playback.** All five affected poses were played with empty equipment, with Alien armor, and with Alien plus the layered outfit. The fifteen affected draws and the other 47 sampled character draws matched the reference after alpha blending.
+
 ## v.127 Elf arm alignment in Block 2
 
 In v.126 the Elf’s two hands sat one pixel up and left in the second Block frame. Four exposed arm pixels showed through Alien armor. The Elf and Human arm textures have identical visible pixels in all four Shot frames and Block 1. Moving the Elf’s 19 visible Block 2 arm pixels one pixel right and down reproduces the Human’s authored pose exactly, including its outline and shading. The Elf head and torso already use the Human frame positions. [Compare both Block poses on four Elf outfits](v127-elf-block.png)

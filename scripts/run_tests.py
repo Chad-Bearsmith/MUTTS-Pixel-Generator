@@ -31,6 +31,7 @@ smoke=[
  ('tests/test_native_unarmed_poses_v124.js',),
  ('tests/test_native_alien_shot_glove_v125.js',),
  ('tests/test_native_elf_block_arm_v127.js',),
+ ('tests/test_native_arm_details_v128.js',),
  ('tests/test_native_pipeline_order.js',),
  ('tests/test_native_cape_back.js',),
  ('tests/test_native_hand_fallback.js',),

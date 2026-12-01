@@ -37,12 +37,13 @@ import patch_native_player_v124 as unarmed
 import patch_native_player_v125 as alien_glove
 import patch_native_player_v126 as armor_glove
 import patch_native_player_v127 as elf_arm
+import patch_native_player_v128 as arm_details
 R=Path(__file__).resolve().parents[1]
 H=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 EXPECTED={
   'baselines/previous-v87.wasm':'0c47dc29fec0446fa5e8',
   'baselines/previous-v88.wasm':'12e3640b5f08041ed6fc',
-  'game/Build/WebGL.wasm':'33af11ff95f0aa33',
+  'game/Build/WebGL.wasm':'7385084d2370c661',
   'game/Build/WebGL.data':'4f5ca8b0a0fa4fc894ae',
 }
 for name,prefix in EXPECTED.items():
@@ -331,17 +332,29 @@ v126_bodies=tail.v89.code_bodies(v126_sections[10])
 assert v126_bodies[:-1]==v125_bodies[:-1]
 assert v126_bodies[-1]==tail.v89.body_from_helper(armor_glove.HELPER)
 print('PASS v126 changes only the Shot 1 glove helper')
-active_native=(R/'game/Build/WebGL.wasm').read_bytes()
-assert active_native==elf_arm.build(v126_native)
-active_sections=dict(tail.v89.sections(active_native))
-assert active_sections.keys()==v126_sections.keys()
-assert all(active_sections[sid]==v126_sections[sid] for sid in v126_sections if sid not in (3,10))
-active_bodies=tail.v89.code_bodies(active_sections[10])
-assert len(active_bodies)==len(v126_bodies)+1
-assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v126_bodies,active_bodies)) if a!=b]==[keyed_underlay.BUILDER]
-assert active_bodies[-1]==tail.v89.body_from_helper(elf_arm.HELPER)
+v127_native=elf_arm.build(v126_native)
+v127_sections=dict(tail.v89.sections(v127_native))
+assert v127_sections.keys()==v126_sections.keys()
+assert all(v127_sections[sid]==v126_sections[sid] for sid in v126_sections if sid not in (3,10))
+v127_bodies=tail.v89.code_bodies(v127_sections[10])
+assert len(v127_bodies)==len(v126_bodies)+1
+assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v126_bodies,v127_bodies)) if a!=b]==[keyed_underlay.BUILDER]
+assert v127_bodies[-1]==tail.v89.body_from_helper(elf_arm.HELPER)
 print('PASS v127 changes the Elf arm append in CharacterBuilder.Rebuild and adds the Block helper')
-m=json.loads((R/'game/MUTTS-v127-Build-Manifest.json').read_text())
+active_native=(R/'game/Build/WebGL.wasm').read_bytes()
+assert active_native==arm_details.build(v127_native)
+active_sections=dict(tail.v89.sections(active_native))
+assert active_sections.keys()==v127_sections.keys()
+assert all(active_sections[sid]==v127_sections[sid] for sid in v127_sections if sid not in (3,10))
+active_bodies=tail.v89.code_bodies(active_sections[10])
+assert len(active_bodies)==len(v127_bodies)+1
+assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v127_bodies,active_bodies)) if a!=b]==[keyed_underlay.BUILDER]
+assert active_bodies[-1]==tail.v89.body_from_helper(arm_details.HELPER)
+print('PASS v128 extends the private arm append in CharacterBuilder.Rebuild for five poses')
+m=json.loads((R/'game/MUTTS-v128-Build-Manifest.json').read_text())
+v127=json.loads((R/'game/MUTTS-v127-Build-Manifest.json').read_text())
+assert m['sourceV127PlayerWasmSHA256']==tail.sha256(v127_native)==v127['newNativeWasmSHA256']
+assert m['armDetailsHelperWasmSHA256']==H(arm_details.HELPER)
 v126=json.loads((R/'game/MUTTS-v126-Build-Manifest.json').read_text())
 assert m['sourceV126PlayerWasmSHA256']==tail.sha256(v126_native)==v126['newNativeWasmSHA256']
 assert m['elfBlockArmHelperWasmSHA256']==H(elf_arm.HELPER)
@@ -450,5 +463,5 @@ assert (R/'game/Changelog.txt').read_text().startswith(title)
 # Imported traces retain their original producer identity.
 for f in (R/'diagnostics/v88').glob('PixelHero-v88-IdleAutoHandTrace*.json'):
  assert json.loads(f.read_text())['result']['build']=='Pixel Hero Maker [v.88]'
-print('PASS v127 Web manifest, product titles, source references, and diagnostics')
+print('PASS v128 Web manifest, product titles, source references, and diagnostics')
 print('NOTE: no browser gameplay testing performed by this script')

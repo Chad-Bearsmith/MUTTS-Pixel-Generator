@@ -1,3 +1,6 @@
+MUTTS Pixel Generator [v.128] — Five arm artwork fixes
+- Clear stray Dark Elf arm pixels in two low stances, restore the Skeleton outline in crouch and Jab 1, and remove the floating Vampire pixel in Jump 1.
+
 MUTTS Pixel Generator [v.127] — Elf arm alignment in Block 2
 - Move the Elf’s arm one pixel right and down in the second Block frame so that the hands line up with the outfit.
 
