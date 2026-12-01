@@ -1,3 +1,6 @@
+MUTTS Pixel Generator [v.114] — Melee slash colors
+- Keep the Axe, Sword and Magic Wand slash effects white as the selected Weapon swatch changes in row 9, frame 3.
+
 MUTTS Pixel Generator [v.113] — Pose-specific Armor artwork
 - Restore Alien’s tail outline, Angel’s inner wing and Dracula’s collar and seam in the reviewed armed poses.
 - Read the active Armor swatch at its native layer depth and preserve occupied firearm pixels.

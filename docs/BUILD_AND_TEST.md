@@ -22,7 +22,7 @@ On Windows, run these from the project root in PowerShell with `py` or `python` 
 
 ## Native helper rebuild (only when deliberately modifying its C source)
 
-Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.113.
+Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.114.
 
 Example toolchain commands (Linux/macOS compatible shell, adjust for your Clang installation):
 
@@ -53,7 +53,8 @@ zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -DPHM_EXACT_DRACU
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_pose_tails_v109.wasm prototype/native_pose_tails_v109.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_pose_hands_v111.wasm prototype/native_pose_hands_v111.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_pose_gear_v112.wasm prototype/native_pose_gear_v112.c
-python scripts/patch_native_player_v113.py
+zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_slash_v114.wasm prototype/native_slash_v114.c
+python scripts/patch_native_player_v114.py
 python scripts/verify_repository.py
 python scripts/run_tests.py --full
 ```
@@ -87,6 +88,8 @@ The v.111 builder follows the firearm array through Unity’s two clone sites. I
 The v.112 patcher extends the three keyed Cape, Armor and Helmet calls. Its pose helper was built with Zig 0.14.1. The regression checks use the reviewed placements in `diagnostics/animation/v112-gear-poses.json` and the accepted v.82 idle colors. They compare complete native arrays, including the rendered firearm and an unrelated rear layer.
 
 The v.113 patcher generates its native function from `prototype/armor_pose_sites_v113.json`. Coordinates are top-down and relative to the 64-pixel tile. Each entry names the live swatch donor for that Armor. The native test checks independent coordinate and color-role digests from the pose review.
+
+The v.114 patcher checks the selected Weapon and its original tile silhouette before cloning the layer. The helper writes white into the reviewed effect spans on the clone. The regression test uses an independent transcription of the original art in `tests/v114-weapon-tiles.json`.
 
 ## Native tests are not gameplay tests
 

@@ -1,5 +1,17 @@
 # Animation correction evidence
 
+## v.114 melee slash and private playback
+
+Axe, Sword and Magic Wand each have a flat slash effect in animation row 9, frame 3. The original Unity art and the v.36/v.37 changelogs identify 60, 63 and 91 effect pixels respectively. In v.113 these rendered pale at startup, brown with Weapon swatch 4 and cyan with swatch 19. In v.114 each effect renders opaque white. The weapon art retains the selected swatch. The independent [source tile fixtures](../../tests/v114-weapon-tiles.json) use `*` for the effect and `#` for other Weapon art.
+
+Chromium captured 30 before-and-after pairs of complete 576 × 928 Unity atlases. The matrix included the three weapons, Broadsword and Empty, each at the three swatches on a Human and on a Furry wearing Angel, Hellsing, Cape, Small Backpack and Blue Shield. Across the 18 changed pairs, all 1,284 pixel differences fell on the expected effect. Both controls and every first-idle frame matched v.113. Two additional pairs used Executioner and Druid Helmet with Magic Wand or Empty. Sixteen effect pixels overlapped other visible art, and the wand kept its original draw priority.
+
+The private playtest enabled both original Unity Animators. It captured complete idle and walk loops for Human + Axe, the layered Furry + Sword, Merman + Magic Wand and Werewolf + Alien + Small Backpack + Bolt. It also captured each melee swing through all four slash frames and the armed ready poses with a separate Bolt draw. Across 44 distinct outfit/pose combinations, all visible Body-draw texels matched the corresponding atlas and transparent texels preserved the scene background. The three slashes were visible at their expected colors on screen. The public preview and PNG export use the first idle frame.
+
+A second run compared repeated visits to the same pose. All 39 repeated Body draws matched their atlas after accounting for character movement. One combined walk capture showed three extra white texels below the Werewolf. Isolating the draws placed them outside Bolt’s screen bounds and the Body draw matched its reference. At the same screen position, 12 further v.113 captures and 13 v.114 captures of that walk pose matched byte for byte for the Body, Bolt, and combined result. The transient’s source remains unidentified.
+
+[Three slash sequences and the armed walk, captured from Unity](v114-playback.png)
+
 ## v.113 remaining Armor sites
 
 All 54 observations left by the v.112 review now match their verified reference colors in the Human + Bolt atlas. The repair covers the neighboring pixels that belong to the same features. Across 102 reviewed coordinates, Bolt exposes 100 and covers two on Dracula’s right collar.
