@@ -1,3 +1,7 @@
+MUTTS Pixel Generator [v.111] — Firearm hands during animation
+- Apply the verified idle hand or glove color to visible firearm hand markers in the animation atlas and Unity’s separate firearm sprite.
+- Keep public preview and PNG export on the first idle frame.
+
 MUTTS Pixel Generator [v.110] — Alien Armor animation frames
 - Hide the underlying Werewolf, Furry, Merman, Lizard and Fire Lizard tails in 42 additional poses per Body when Alien Armor is equipped.
 - Keep the armor tail and other equipment at their Unity layer depths, armed or unarmed.

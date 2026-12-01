@@ -1,4 +1,26 @@
-# Armed Body tails during animation
+# Animation correction evidence
+
+## v.111 firearm hands
+
+Unity uses two firearm images. For some poses it bakes the firearm into the character atlas. For others it builds a separate 64 × 64 sprite from the selected firearm. On v.110, Furry with Bolt had the correct hand in the first idle pose and the default Human hand in the second idle and walk poses. Adding a Cape or Small Backpack could also give baked hands a rear item’s color.
+
+[Compare the second idle and walk images for Furry with Bolt](v111-firearm-hands.png)
+
+The builder now follows its private firearm array through the shield merge and pose-shift clones. After the existing first-idle passes it checks their donor against every idle marker on that array. The animation helper recolors only surviving firearm markers. When Unity creates the separate sprite, it uses the same donor for marked pixels as it copies them into the new texture. An unknown donor or a mismatch at a first-idle marker skips both changes.
+
+Chromium WebGL produced 72 paired full-atlas captures from v.110 and v.111. Every visible hand marker in the candidate matched the reference on that outfit’s first idle. Across 52 changed pairs, 6,837 marker RGB values changed. Every alpha value, every other pixel, and every first-idle frame matched v.110. The sweep included all 23 nonempty firearms on Furry with Small Backpack and Blue Shield. Bolt controls included Werewolf, Merman, Cape, Alien gloves, and Body swatch indices 4, 12 and 19.
+
+A separate test scene enabled both Unity Animators. For ten matched outfit pairs we read the actual 64 × 64 texture during the first walk-frame firearm draw and captured the framebuffer across that draw. Each candidate texture matched v.110 byte for byte outside its seven hand markers. All seven matched the current idle donor, including the tinted Alien glove. The public player continues to use the first idle for its preview and export.
+
+### Remaining equipment artwork
+
+[Candidate atlas coordinates and comparison colors](v111-gear-candidates.csv)
+
+The comparison covers all 14 animation rows with Bolt on Human. Each CSV entry has a first-idle reference site from the original accepted fixture. At the candidate site the selected item, Human and Bolt source textures and the unarmed outfit, unarmed Human and armed Human renders have the same local neighborhood as the reference site, allowing translations of up to two pixels. The equipped render differs. Coordinates start at zero within each tile. Row and frame numbers start at one. Several translations can match one correction, so the rows are candidate locations for review.
+
+- Apache, Alien, Dracula and Hellsing have differences with matching 5 × 5 neighborhoods. For example, in row 2 frame 1 Apache retains an opaque black pixel at (27,17), and Alien loses four torso pixels at x=27, y=18–21.
+- Angel has 3 × 3 matches. Snow Rider has nine source-colored pixels across row 4’s four frames that disappear when armed. Their local neighborhoods do not establish the intended outline.
+- Cape loses its known red pixel at (27,17) in the second idle. Small Backpack with Apache passed its first-idle depth control with both Bolt and E-11, with and without Blue Shield. The backpack is visible with Bolt and the foreground is black with E-11.
 
 ## v.110 Alien Armor
 

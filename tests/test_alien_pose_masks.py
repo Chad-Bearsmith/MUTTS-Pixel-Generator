@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 import patch_native_player_v110 as patch
 
 sections = dict(patch.wasm.sections((ROOT / 'game/Build/WebGL.wasm').read_bytes()))
-function = patch.wasm.code_bodies(sections[10])[-1]
+function = patch.wasm.code_bodies(sections[10])[71943 - patch.wasm.DEF_FUNCS]
 module = patch.keyed.tail.module([
     (1, bytes.fromhex('01 60 02 7f 7f 00')),
     (2, b'\x01\x03env\x06memory\x02\x00\x23'),

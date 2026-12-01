@@ -19,6 +19,7 @@ smoke=[
  ('tests/test_native_pipeline_order.js',),
  ('tests/test_native_cape_back.js',),
  ('tests/test_native_hand_fallback.js',),
+ ('tests/test_native_pose_hands_v111.js',),
  ('tests/test_native_small_backpack.js',),
  ('prototype/test_native_v89_uploads.js',),
  ('prototype/test_native_v89_items.js',),
