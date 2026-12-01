@@ -17,6 +17,7 @@ smoke=[
  ('tests/test_native_pose_tails_v109.js',),
  ('tests/test_native_keyed_underlay_v106.js',),
  ('tests/test_native_pose_gear_v112.js',),
+ ('tests/test_armor_pose_sites_v113.py',),
  ('tests/test_native_pipeline_order.js',),
  ('tests/test_native_cape_back.js',),
  ('tests/test_native_hand_fallback.js',),

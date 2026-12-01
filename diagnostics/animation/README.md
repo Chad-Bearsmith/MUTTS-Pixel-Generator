@@ -1,5 +1,23 @@
 # Animation correction evidence
 
+## v.113 remaining Armor sites
+
+All 54 observations left by the v.112 review now match their verified reference colors in the Human + Bolt atlas. The repair covers the neighboring pixels that belong to the same features. Across 102 reviewed coordinates, Bolt exposes 100 and covers two on Dracula’s right collar.
+
+| Armor | Previously flagged sites | Reviewed coordinates | Pose evidence |
+| --- | ---: | ---: | --- |
+| Alien | 1 | 1 | The unarmed outfit and original Alien texture both supply the outline pixel that joins the dark edges at (27,21) in row 11, frame 2. |
+| Angel | 3 | 14 | The four-column inner-wing region has a unique alignment with the accepted idle wing in both the private Armor layer and the unarmed outfit. It moves down one pixel in row 12, frame 2 and stays at idle height in row 14, frame 1. |
+| Dracula | 50 | 87 | The actual pose’s collar texture and the unarmed outfit supply 71 collar colors and one hem pixel. Fifteen seam pixels follow the continuous dark torso boundary upwards from its red hem, using the accepted idle seam shade. |
+
+[Before and after](v113-armor-poses.png) · [All 54 observations and rendered RGBA values](v113-armor-review.csv)
+
+The builder applies the pose function only for the Armor recipe validated by the v.112 layer checks. Alien and Dracula fill transparent Armor pixels. Angel recolors opaque wing pixels. Each color comes from the current private Armor array. Existing firearm coverage blocks the write.
+
+Chromium produced 92 before-and-after full-atlas pairs across the three Armor items, all 23 selectable firearms, bare and stacked outfits, alternate swatches, no firearm and unrelated Armor controls. The 77 changed pairs differed at 2,285 pixels in total. Every change fell within a reviewed site. All first-idle frames and visible firearm hand markers matched v.112. A second check independently composed 12 stacked outfits from the original Unity layer arrays and native swatch donors. All 408 site comparisons matched, including 102 visible changes.
+
+A playback test enabled the Unity Animators in a temporary scene. Row 3, frame 3 showed all 12 Dracula collar pixels at their expected colors after the Body and separate Bolt draws.
+
 ## v.112 equipment artwork
 
 | Item | Additional armed poses | Changed pixels with Bolt across these poses |

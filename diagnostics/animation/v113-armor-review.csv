@@ -1,0 +1,55 @@
+armor,row,frame,x,y,idle_reference_x,idle_reference_y,color_role,pose_evidence,v112_Bolt_RGBA,v113_Bolt_RGBA
+Alien,11,2,27,21,27,21,outline,authored tail underside,0 0 0 0,0 0 0 255
+Angel,12,2,26,21,26,20,wing,aligned inner wing,0 0 0 255,146 161 185 255
+Angel,14,1,26,19,26,19,wing,aligned inner wing,0 0 0 255,146 161 185 255
+Angel,14,1,26,20,26,20,wing,aligned inner wing,0 0 0 255,146 161 185 255
+Dracula,2,2,27,19,27,18,shade,hem-connected seam,0 0 0 0,196 36 48 255
+Dracula,2,2,27,20,27,19,shade,hem-connected seam,0 0 0 0,196 36 48 255
+Dracula,3,3,25,15,25,15,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,3,3,25,16,25,16,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,3,3,26,14,26,14,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,3,3,26,15,26,15,highlight,original collar,0 0 0 0,234 50 60 255
+Dracula,3,3,26,16,26,16,shade,original collar,0 0 0 0,196 36 48 255
+Dracula,3,3,37,14,37,14,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,3,3,37,15,37,15,shade,original collar,0 0 0 0,196 36 48 255
+Dracula,3,3,38,15,38,15,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,6,1,26,16,26,14,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,6,1,37,16,37,14,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,6,1,37,17,37,15,shade,original collar,0 0 0 0,196 36 48 255
+Dracula,6,1,38,17,38,15,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,7,2,27,19,27,18,shade,hem-connected seam,0 0 0 0,196 36 48 255
+Dracula,7,2,27,20,27,19,shade,hem-connected seam,0 0 0 0,196 36 48 255
+Dracula,7,3,27,19,27,18,shade,hem-connected seam,0 0 0 0,196 36 48 255
+Dracula,7,3,27,20,27,19,shade,hem-connected seam,0 0 0 0,196 36 48 255
+Dracula,8,1,25,15,25,15,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,8,1,25,16,25,16,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,8,1,26,14,26,14,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,8,1,26,15,26,15,highlight,original collar,0 0 0 0,234 50 60 255
+Dracula,8,1,26,16,26,16,shade,original collar,0 0 0 0,196 36 48 255
+Dracula,10,1,25,15,25,15,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,10,1,25,16,25,16,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,10,1,26,14,26,14,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,10,1,26,15,26,15,highlight,original collar,0 0 0 0,234 50 60 255
+Dracula,10,2,25,15,25,15,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,10,2,25,16,25,16,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,10,2,26,14,26,14,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,10,2,26,15,26,15,highlight,original collar,0 0 0 0,234 50 60 255
+Dracula,10,3,25,15,25,15,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,10,3,25,16,25,16,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,10,3,26,14,26,14,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,10,3,26,15,26,15,highlight,original collar,0 0 0 0,234 50 60 255
+Dracula,10,3,37,14,37,14,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,10,3,37,15,37,15,shade,original collar,0 0 0 0,196 36 48 255
+Dracula,10,3,38,15,38,15,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,10,4,25,15,25,15,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,10,4,25,16,25,16,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,10,4,26,14,26,14,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,10,4,26,15,26,15,highlight,original collar,0 0 0 0,234 50 60 255
+Dracula,10,4,37,14,37,14,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,10,4,37,15,37,15,shade,original collar,0 0 0 0,196 36 48 255
+Dracula,10,4,38,15,38,15,outline,original collar,0 0 0 0,0 0 0 255
+Dracula,11,2,27,18,27,18,shade,hem-connected seam,0 0 0 0,196 36 48 255
+Dracula,11,2,27,19,27,19,shade,hem-connected seam,0 0 0 0,196 36 48 255
+Dracula,11,2,27,20,27,20,shade,hem-connected seam,0 0 0 0,196 36 48 255
+Dracula,14,1,27,21,27,21,shade,hem-connected seam,0 0 0 0,196 36 48 255
+Dracula,14,1,37,14,37,14,outline,original collar,0 0 0 0,0 0 0 255
