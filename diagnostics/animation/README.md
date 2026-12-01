@@ -1,5 +1,23 @@
 # Animation correction evidence
 
+## v.117 Stels Pistol during Block
+
+In the first Block frame, v.116 drew the Stels Pistol twice. Drawing the five partially transparent grip pixels twice changed their final color. On the Human it also left an extra black edge. In the Furry + Angel + Hellsing + Cape outfit a black edge covered white equipment art. The separate firearm sprite and the firearm layer's Block 1 tile contained the same 46 original texels in the same positions, including the five hand markers.
+
+[First Block frame on three outfits, with changed screen pixels highlighted](v117-stels-block.png)
+
+The v.117 builder checks the selected firearm, both 64 × 64 silhouettes, all visible colors, hand markers and the private copy before clearing the duplicate from the firearm layer. Unity then merges the shield and applies its usual hand color. The original Stels Pistol texture supplies the separate draw.
+
+### Jab, Shot and Block playback
+
+The v.21–v.23 changelogs referred to animation rows 10 and 12 as Jab and Bow Shot. The original Unity clips and their active sprite keys identify **row 8 as Jab** (three frames), **row 10 as Shot** (four frames), and **row 12 as Block** (two frames). A private v.116 session read the active keys in native memory during each corresponding atlas draw. Press J, O and B respectively with the original Animators enabled. R returns to Ready.
+
+With the AK-47 equipped, a Human's Body-only draw lacks the extended unarmed arm in Shot and Block. The second draw supplies the firearm and gripping hand. Copying unarmed pixels onto that pose would leave an extra arm. A future sheet export showing the complete armed pose would need to composite the separate draw at its playback position. [Unarmed, Body-only and combined AK-47 playback](v116-ak47-draws.png)
+
+- **v.116 audit.** All 324 Body draws (36 equipment selections × nine poses) matched their actual Unity UV rectangles after alpha blending. Across all 23 selectable firearms on a Furry with Small Backpack and Blue Shield, Jab carried the firearm in the character atlas. Shot and Block used a separate draw in every armed pose. All 174 sampled separate firearm textures across the matrix matched the original artwork with the outfit's idle hand donor.
+- **Single-draw control.** In a private v.116 session, the same outfit equipped with Pistol supplied the underlying Block tile. Substituting that tile for the Stels Pistol tile left the native separate Stels Pistol draw in place. The v.117 player matched this control on Human, Furry + Small Backpack + Blue Shield, and Furry + Angel + Hellsing + Cape. Across these three outfits and their Pistol controls, 90 on-screen comparisons passed.
+- **Atlas regression.** Across 74 matched v.116 and v.117 full atlases, the 26 Stels Pistol selections differed only in Block 1. Each matched the single-draw control. The checks covered all 25 Firearm swatch controls and the layered shield case. All 48 control atlases matched v.116 byte for byte.
+
 ## v.116 back-carried weapons during climbs
 
 In v.115, Axe, Broadsword, Knife, Magic Wand and Sword disappeared in both climbing frames. Each of the other 99 selectable melee items had original climbing artwork. Private Unity playback confirmed that equipping any of the five produced the same climbing sprite as leaving Weapon empty.

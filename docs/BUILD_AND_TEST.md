@@ -22,7 +22,7 @@ On Windows, run these from the project root in PowerShell with `py` or `python` 
 
 ## Native helper rebuild (only when deliberately modifying its C source)
 
-Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.116.
+Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.117.
 
 Example toolchain commands (Linux/macOS compatible shell, adjust for your Clang installation):
 
@@ -56,7 +56,8 @@ zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -W
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_slash_v114.wasm prototype/native_slash_v114.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_pistol_roll_v115.wasm prototype/native_pistol_roll_v115.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_climb_weapons_v116.wasm prototype/native_climb_weapons_v116.c
-python scripts/patch_native_player_v116.py
+zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_stels_block_v117.wasm prototype/native_stels_block_v117.c
+python scripts/patch_native_player_v117.py
 python scripts/verify_repository.py
 python scripts/run_tests.py --full
 ```
@@ -96,6 +97,8 @@ The v.114 patcher checks the selected Weapon and its original tile silhouette be
 The v.115 helper runs on the private Firearm clone before shield composition and hand recoloring. Its fixture checks the frame 8 Pistol silhouette, the five grip sites, the reconstructed frame 7 placement, and byte identity outside the target.
 
 The v.116 helper shares the v.114 private Weapon clone. Its fixtures check each selected inventory icon, both climbing frames, the swatch colors and byte identity outside the carried artwork.
+
+The v.117 helper was built with Zig 0.14.1. It checks the complete Stels Pistol Block 1 and separate firearm rectangles before clearing the duplicate artwork on the private firearm clone. The regression fixture checks hand markers, material mismatches, invalid and shared arrays, unrelated firearms, and pixels outside the repair.
 
 ## Native tests are not gameplay tests
 

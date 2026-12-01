@@ -1,3 +1,6 @@
+MUTTS Pixel Generator [v.117] — Stels Pistol blocking pose
+- Remove a second copy of the Stels Pistol from the first Block frame. The separate firearm draw supplies the pistol and gripping hand once.
+
 MUTTS Pixel Generator [v.116] — Back-carried weapons while climbing
 - Show Axe, Broadsword, Knife, Magic Wand and Sword on the character’s back in both climbing frames, using the selected Weapon swatch and the normal equipment order.
 

@@ -26,12 +26,13 @@ import patch_native_player_v113 as armor_poses
 import patch_native_player_v114 as melee_slash
 import patch_native_player_v115 as pistol_roll
 import patch_native_player_v116 as climb_weapons
+import patch_native_player_v117 as stels_block
 R=Path(__file__).resolve().parents[1]
 H=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 EXPECTED={
   'baselines/previous-v87.wasm':'0c47dc29fec0446fa5e8',
   'baselines/previous-v88.wasm':'12e3640b5f08041ed6fc',
-  'game/Build/WebGL.wasm':'d9ef48414e91f954',
+  'game/Build/WebGL.wasm':'97452fef6e3f1506',
   'game/Build/WebGL.data':'4f5ca8b0a0fa4fc894ae',
 }
 for name,prefix in EXPECTED.items():
@@ -218,17 +219,29 @@ assert len(v115_bodies)==len(v114_bodies)+1
 assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v114_bodies,v115_bodies)) if a!=b]==[keyed_underlay.BUILDER]
 assert v115_bodies[-1]==tail.v89.body_from_helper(pistol_roll.HELPER)
 print('PASS v115 changes only CharacterBuilder.Rebuild and appends the Pistol roll helper')
-active=(R/'game/Build/WebGL.wasm').read_bytes()
-assert active==climb_weapons.build(v115_native)
-active_sections=dict(tail.v89.sections(active))
-assert active_sections.keys()==v115_sections.keys()
-assert all(active_sections[sid]==v115_sections[sid] for sid in v115_sections if sid not in (3,10))
-active_bodies=tail.v89.code_bodies(active_sections[10])
-assert len(active_bodies)==len(v115_bodies)+1
-assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v115_bodies,active_bodies)) if a!=b]==[keyed_underlay.BUILDER]
-assert active_bodies[-1]==tail.v89.body_from_helper(climb_weapons.HELPER)
+v116_native=climb_weapons.build(v115_native)
+v116_sections=dict(tail.v89.sections(v116_native))
+assert v116_sections.keys()==v115_sections.keys()
+assert all(v116_sections[sid]==v115_sections[sid] for sid in v115_sections if sid not in (3,10))
+v116_bodies=tail.v89.code_bodies(v116_sections[10])
+assert len(v116_bodies)==len(v115_bodies)+1
+assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v115_bodies,v116_bodies)) if a!=b]==[keyed_underlay.BUILDER]
+assert v116_bodies[-1]==tail.v89.body_from_helper(climb_weapons.HELPER)
 print('PASS v116 changes only CharacterBuilder.Rebuild and appends the climbing weapon helper')
-m=json.loads((R/'game/MUTTS-v116-Build-Manifest.json').read_text())
+active=(R/'game/Build/WebGL.wasm').read_bytes()
+assert active==stels_block.build(v116_native)
+active_sections=dict(tail.v89.sections(active))
+assert active_sections.keys()==v116_sections.keys()
+assert all(active_sections[sid]==v116_sections[sid] for sid in v116_sections if sid not in (3,10))
+active_bodies=tail.v89.code_bodies(active_sections[10])
+assert len(active_bodies)==len(v116_bodies)+1
+assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v116_bodies,active_bodies)) if a!=b]==[keyed_underlay.BUILDER]
+assert active_bodies[-1]==tail.v89.body_from_helper(stels_block.HELPER)
+print('PASS v117 changes only CharacterBuilder.Rebuild and appends the Stels Pistol Block helper')
+m=json.loads((R/'game/MUTTS-v117-Build-Manifest.json').read_text())
+v116=json.loads((R/'game/MUTTS-v116-Build-Manifest.json').read_text())
+assert m['sourceV116PlayerWasmSHA256']==tail.sha256(v116_native)==v116['newNativeWasmSHA256']
+assert m['stelsBlockHelperWasmSHA256']==H(stels_block.HELPER)
 v115=json.loads((R/'game/MUTTS-v115-Build-Manifest.json').read_text())
 assert m['sourceV115PlayerWasmSHA256']==tail.sha256(v115_native)==v115['newNativeWasmSHA256']
 assert m['climbWeaponsHelperWasmSHA256']==H(climb_weapons.HELPER)
@@ -306,5 +319,5 @@ assert (R/'game/Changelog.txt').read_text().startswith(title)
 # Imported traces retain their original producer identity.
 for f in (R/'diagnostics/v88').glob('PixelHero-v88-IdleAutoHandTrace*.json'):
  assert json.loads(f.read_text())['result']['build']=='Pixel Hero Maker [v.88]'
-print('PASS v116 Web manifest, product titles, source references, and diagnostics')
+print('PASS v117 Web manifest, product titles, source references, and diagnostics')
 print('NOTE: no browser gameplay testing performed by this script')
