@@ -1,3 +1,7 @@
+MUTTS Pixel Generator [v.110] — Alien Armor animation frames
+- Hide the underlying Werewolf, Furry, Merman, Lizard and Fire Lizard tails in 42 additional poses per Body when Alien Armor is equipped.
+- Keep the armor tail and other equipment at their Unity layer depths, armed or unarmed.
+
 MUTTS Pixel Generator [v.109] — Armed Body animation frames
 - Reconnect Werewolf, Furry and Merman tails in 28 armed animation poses using the selected Body swatch.
 - The public preview and PNG export continue to use the first idle frame.

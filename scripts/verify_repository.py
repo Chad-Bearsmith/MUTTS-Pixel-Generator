@@ -19,12 +19,13 @@ import patch_native_player_v105 as export_button
 import patch_native_player_v106 as keyed_underlay
 import patch_native_player_v107 as compact_catalog
 import patch_native_player_v109 as pose_tails
+import patch_native_player_v110 as alien_poses
 R=Path(__file__).resolve().parents[1]
 H=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 EXPECTED={
   'baselines/previous-v87.wasm':'0c47dc29fec0446fa5e8',
   'baselines/previous-v88.wasm':'12e3640b5f08041ed6fc',
-  'game/Build/WebGL.wasm':'88f1fca6c02b22f3',
+  'game/Build/WebGL.wasm':'61c2c4e02b1ba796',
   'game/Build/WebGL.data':'4f5ca8b0a0fa4fc894ae',
 }
 for name,prefix in EXPECTED.items():
@@ -148,17 +149,29 @@ v107_bodies=tail.v89.code_bodies(v107_sections[10])
 assert len(v107_bodies)==len(v106_bodies)
 assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v106_bodies,v107_bodies)) if a!=b]==[compact_catalog.INT_EVENT_INVOKE]
 print('PASS v107 changes only UnityEvent<int>.Invoke and adds catalog mapping globals')
-active=(R/'game/Build/WebGL.wasm').read_bytes()
-assert active==pose_tails.build(v107_native)
-active_sections=dict(tail.v89.sections(active))
-assert active_sections.keys()==v107_sections.keys()
-assert all(active_sections[sid]==v107_sections[sid] for sid in v107_sections if sid not in (3,10))
-active_bodies=tail.v89.code_bodies(active_sections[10])
-assert len(active_bodies)==len(v107_bodies)+1
-assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v107_bodies,active_bodies)) if a!=b]==[keyed_underlay.BUILDER]
-assert active_bodies[-1]==tail.v89.body_from_helper(pose_tails.HELPER)
+v109_native=pose_tails.build(v107_native)
+v109_sections=dict(tail.v89.sections(v109_native))
+assert v109_sections.keys()==v107_sections.keys()
+assert all(v109_sections[sid]==v107_sections[sid] for sid in v107_sections if sid not in (3,10))
+v109_bodies=tail.v89.code_bodies(v109_sections[10])
+assert len(v109_bodies)==len(v107_bodies)+1
+assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v107_bodies,v109_bodies)) if a!=b]==[keyed_underlay.BUILDER]
+assert v109_bodies[-1]==tail.v89.body_from_helper(pose_tails.HELPER)
 print('PASS v109 changes only CharacterBuilder.Rebuild and appends one pose-tail helper')
-m=json.loads((R/'game/MUTTS-v109-Build-Manifest.json').read_text())
+active=(R/'game/Build/WebGL.wasm').read_bytes()
+assert active==alien_poses.build(v109_native)
+active_sections=dict(tail.v89.sections(active))
+assert active_sections.keys()==v109_sections.keys()
+assert all(active_sections[sid]==v109_sections[sid] for sid in v109_sections if sid not in (3,10))
+active_bodies=tail.v89.code_bodies(active_sections[10])
+assert len(active_bodies)==len(v109_bodies)+1
+assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v109_bodies,active_bodies)) if a!=b]==[keyed_underlay.BUILDER]
+assert active_bodies[-1]==alien_poses.mask_function()
+print('PASS v110 extends the validated Alien mask call and appends one native function')
+m=json.loads((R/'game/MUTTS-v110-Build-Manifest.json').read_text())
+v109=json.loads((R/'game/MUTTS-v109-Build-Manifest.json').read_text())
+assert m['sourceV109PlayerWasmSHA256']==tail.sha256(v109_native)==v109['newNativeWasmSHA256']
+assert m['alienPoseMasksSHA256']==H(alien_poses.MASKS)
 v108=json.loads((R/'game/MUTTS-v108-Build-Manifest.json').read_text())
 v107=json.loads((R/'game/MUTTS-v107-Build-Manifest.json').read_text())
 assert v108['unityAssets']==v107['unityAssets']
@@ -215,5 +228,5 @@ assert (R/'game/Changelog.txt').read_text().startswith(title)
 # Imported traces retain their original producer identity.
 for f in (R/'diagnostics/v88').glob('PixelHero-v88-IdleAutoHandTrace*.json'):
  assert json.loads(f.read_text())['result']['build']=='Pixel Hero Maker [v.88]'
-print('PASS v109 Web manifest, product titles, source references, and diagnostics')
+print('PASS v110 Web manifest, product titles, source references, and diagnostics')
 print('NOTE: no browser gameplay testing performed by this script')

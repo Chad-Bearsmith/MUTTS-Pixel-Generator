@@ -12,6 +12,7 @@ smoke=[
  ('tests/test_randomize.js',),
  ('tests/test_native_alien_body_tail_v90.js',),
  ('tests/test_native_alien_body_mask_v98.js',),
+ ('tests/test_alien_pose_masks.py',),
  ('tests/test_native_armed_body_v99.js',),
  ('tests/test_native_pose_tails_v109.js',),
  ('tests/test_native_keyed_underlay_v106.js',),
@@ -34,7 +35,7 @@ full=smoke+[
  ('tests/test_v88_arm_source_evidence.js',),
 ]
 for i,entry in enumerate(full if opts.full else smoke,1):
- cmd=['node',*entry]
+ cmd=[sys.executable if entry[0].endswith('.py') else 'node',*entry]
  print(f'\nRUN {i}: {" ".join(cmd)}',flush=True)
  t=time.monotonic()
  p=subprocess.run(cmd,cwd=R)

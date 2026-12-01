@@ -1,5 +1,25 @@
 # Armed Body tails during animation
 
+## v.110 Alien Armor
+
+Alien Armor now suppresses the underlying tail in 42 additional poses for each of the five tailed Bodies. The first idle frame continues to use its original mask. The native builder applies the animation mask only after the existing Alien Armor check validates the selected Body and its private pixel array.
+
+[Compare the five Bodies and two Unity playback captures](v110-alien-armor.png)
+
+The masks use the original Body texture silhouettes. All 47 populated animation cells were reviewed for each Body, including the climbing and rolling poses. The Orc, Vampire and Zombie A torso silhouettes served as tailless controls. The mask preserves Furry’s separate right-side detail in Roll frame 3 and Fire Lizard’s additional torso artwork in Roll. The two lizards have distinct outline pixels in Roll frame 9.
+
+| Body | Additional poses with a tail mask | Body texels in those masks |
+| --- | ---: | ---: |
+| Werewolf | 42 | 865 |
+| Furry | 42 | 1,050 |
+| Merman | 42 | 359 |
+| Lizard | 42 | 747 |
+| Fire Lizard | 42 | 747 |
+
+For the Chromium WebGL comparisons, the same selections went through three native builds. v.109 supplied the original image. A test build cleared the entire private Body array after the same Alien check, exposing all underlying equipment at the target sites. The v.110 result had to equal that control at every mask coordinate and equal v.109 everywhere else, across the full 576 × 928 RGBA atlas. The 66 outfit comparisons included all 18 Bodies, unarmed and armed characters, other Armor, matching swatches, and stacks with Hellsing, Small Backpack, Cape and Blue Shield. Unity playback additionally covered unarmed Merman and Werewolf with the separately drawn Bolt.
+
+The firearm sweep compared all 23 selectable firearms on each of the five Bodies. All 4,830 pose comparisons passed the same checks. Of these, 4,614 showed a pixel difference from v.109. In the remaining comparisons, the other layers already concealed the Body tail.
+
 ## v.109 player results
 
 All 28 Bolt-equipped poses flagged by the original tail check now connect the surviving Body tail to the torso in the Unity-built atlas. This includes 16 Werewolf, 6 Furry and 6 Merman poses. The public preview and PNG export still display the first idle frame.

@@ -22,7 +22,7 @@ On Windows, run these from the project root in PowerShell with `py` or `python` 
 
 ## Native helper rebuild (only when deliberately modifying its C source)
 
-Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.109.
+Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.110.
 
 Example toolchain commands (Linux/macOS compatible shell, adjust for your Clang installation):
 
@@ -51,7 +51,7 @@ zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -W
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_keyed_underlay_v106.wasm prototype/native_keyed_underlay_v106.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -DPHM_EXACT_DRACULA_HIGHLIGHT -DPHM_PROTECT_SMALL_BACKPACK -DPHM_REQUIRE_SELECTED_ITEM -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_underlay_v106.wasm prototype/native_underlay_v89.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_pose_tails_v109.wasm prototype/native_pose_tails_v109.c
-python scripts/patch_native_player_v109.py
+python scripts/patch_native_player_v110.py
 python scripts/verify_repository.py
 python scripts/run_tests.py --full
 ```
@@ -77,6 +77,8 @@ The v.106 builder supplies the selected item keys and private pixel arrays to th
 In v.107 the startup code compacts the Armor and Helmet dropdowns. Unity keeps the compacted index for the displayed selection and passes the original item ID to its selection callback. This keeps each remaining item's swatches and layer corrections associated with the original asset.
 
 The guarded Apache Armor underlay preserves the Small Backpack pixel. The preview and PNG export both read the combined first idle tile. Randomize and Reset inherit Export's styling and apply changes using the native controls in one editor rebuild.
+
+The v.110 patcher reads the reviewed pose masks in `prototype/alien_tail_masks_v110.json`. To reproduce those masks from the extracted original Unity bundle, run `python scripts/generate_alien_masks_v110.py path/to/sharedassets0.assets`. The generator checks the SHA-256 of each input texture. Each placement lists the animation row, frame, local x and local y. Rows and frames start at one. Coordinates start at zero.
 
 ## Native tests are not gameplay tests
 
