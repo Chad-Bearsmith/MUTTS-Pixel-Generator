@@ -22,7 +22,7 @@ On Windows, run these from the project root in PowerShell with `py` or `python` 
 
 ## Native helper rebuild (only when deliberately modifying its C source)
 
-Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.125.
+Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.126.
 
 Example toolchain commands (Linux/macOS compatible shell, adjust for your Clang installation):
 
@@ -63,7 +63,8 @@ zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -W
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_shot_block_v123.wasm prototype/native_shot_block_v123.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_unarmed_poses_v124.wasm prototype/native_unarmed_poses_v124.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_alien_shot_glove_v125.wasm prototype/native_alien_shot_glove_v125.c
-python scripts/patch_native_player_v125.py
+zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_armor_shot_glove_v126.wasm prototype/native_armor_shot_glove_v126.c
+python scripts/patch_native_player_v126.py
 python scripts/verify_repository.py
 python scripts/run_tests.py --full
 ```
@@ -119,6 +120,8 @@ The v.122 regression test executes the Stels Block call condition from the shipp
 The v.123 helper shares the merged firearm call site with v.121. Its native fixture covers source and clone validation, original and partially populated destination tiles, and all six tile coordinates.
 
 The v.124 regression fixture compares all six unarmed tiles against independently composed layers, including transparent and partially opaque pixels, unchanged source arrays and invalid inputs. The Unity playback findings are in `diagnostics/animation/README.md`.
+
+The v.125 and v.126 glove helpers share the same pixel movement. Compiling the v.125 source with Zig 0.14.1 reproduces the original helper byte for byte. The fixture exercises all seven native armor keys and look-alike rejection in v.126.
 
 The v.125 Alien glove fixture checks donor placement, transparent pixels, overlapping buffers, changed silhouettes, incorrect item keys and source integrity.
 

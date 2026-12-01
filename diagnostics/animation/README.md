@@ -1,5 +1,13 @@
 # Animation correction evidence
 
+## v.126 glove alignment on six armors in Shot 1
+
+Dude Maul, Dude Vader, Expert Sheef, Imperial Storm Duder, Predator and Snow Rider share the Alien glove’s one-pixel offset. In v.125 each exposed two Merman hand pixels and painted over the two outline pixels to their right. The repair moves the forward two-by-two glove patch one pixel left using each armor’s selected shading. [Compare the six armors with the hand visible and with Bow equipped](v126-shot-gloves.png)
+
+- **Atlas comparison.** A private v.125 reference loaded the corrected glove artwork before Unity applied any swatches or composed the outfit. All 142 v.126 atlases matched that reference byte for byte. The 71 selections used both ordinary and forced-merge rendering and covered the six armors on Merman with the Weapon slot empty, each of the five bows, Bolt, and four additional combinations of swatches with Space Back and Blue Shield. Five control selections included the previously corrected Alien.
+- **Scope.** Against the shipped v.125 build, the 132 affected atlases changed only in the two hand rows of Shot 1. Where the two glove columns had distinct shades, all six pixels in the old and new footprint changed. With uniform shading, four changed. All ten control atlases matched v.125 throughout.
+- **Playback.** A private scene with the original Animators enabled played Shot with each of the six armors, first with the Weapon slot empty and then with Bow. All 48 on-screen character poses matched the independent reference after alpha blending.
+
 ## v.125 Alien glove alignment in Shot 1
 
 On Merman with Alien armor, Bolt, Space Back and Blue Shield, the rightmost glove patch in Shot 1 sat one pixel to the right of the hand. On two consecutive rows it exposed the body swatch at x=35 and painted over the black outline at x=37. The arm artwork places the hand interior at x=35–36. [Compare the reported frame before and after](v125-alien-shot-hand.png)

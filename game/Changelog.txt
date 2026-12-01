@@ -1,3 +1,6 @@
+MUTTS Pixel Generator [v.126] — Armor gloves in Shot 1
+- Align the forward glove with the hand on Dude Maul, Dude Vader, Expert Sheef, Imperial Storm Duder, Predator and Snow Rider. Preserve each glove’s shading and the bow grip.
+
 MUTTS Pixel Generator [v.125] — Alien glove in Shot 1
 - Shift the forward glove patch one pixel left onto the hand. The glove uses the selected armor swatch and leaves the hand outline visible.
 

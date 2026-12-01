@@ -5,7 +5,7 @@ const helper = new WebAssembly.Module(fs.readFileSync('prototype/native_alien_sh
 const { mutts_alien_shot_glove: repair } = new WebAssembly.Instance(helper, { env: { memory } }).exports;
 const length = 576 * 928, key = 4096, source = 8192, copy = source + 16 + 4 * length;
 const words = new Uint32Array(memory.buffer);
-const keyText = new Uint16Array(memory.buffer, key + 12, 7);
+const keyText = new Uint16Array(memory.buffer, key + 12, 64);
 words[(key + 8) / 4] = 7;
 keyText.set(Array.from('Alien#4', ch => ch.charCodeAt(0)));
 words[(source + 12) / 4] = words[(copy + 12) / 4] = length;
@@ -50,3 +50,35 @@ skip(key,source,copy); // occupied target on the source
 words[(copy + 12)/4] = 7;
 skip(key,source,copy);
 console.log('PASS Alien Shot 1 glove alignment, source integrity and negative controls');
+
+// The active player uses the same movement with an expanded armor key check.
+const expanded = new WebAssembly.Module(fs.readFileSync('prototype/native_armor_shot_glove_v126.wasm'));
+const { mutts_armor_shot_glove: align } = new WebAssembly.Instance(expanded, { env: { memory } }).exports;
+words[(copy + 12) / 4] = length;
+shared.set(original);
+function setKey(text) {
+    words[(key + 8) / 4] = text.length;
+    keyText.set(Array.from(text, ch => ch.charCodeAt(0)));
+}
+for (const armor of ['Alien', 'DudeMaul', 'DudeVader', 'ExpertSheef', 'ImperialStormDuder', 'Predator', 'SnowRider']) {
+    setKey(armor + '#24');
+    owned.set(original);
+    assert.equal(align(key, source, 0), 1);
+    assert.equal(align(key, source, copy), 1);
+    assert.deepEqual(owned, expected);
+    assert.deepEqual(shared, original);
+}
+owned.set(original);
+for (const other of ['Angel#24', 'ImperialStormDude#24', 'SnowRider Hood#24', 'Predator', 'AlienArmor#0']) {
+    setKey(other);
+    assert.equal(align(key, source, copy), 0);
+    assert.deepEqual(owned, original);
+}
+setKey('DudeVader#0');
+owned[index(35,51)] = 0xff541234;
+const occupied = owned.slice();
+assert.equal(align(key, source, copy), 0);
+assert.deepEqual(owned, occupied);
+words[(key + 8) / 4] = 0xffffffff;
+assert.equal(align(key, source, 0), 0);
+console.log('PASS v126 armor keys, distinct glove shades and occupied destinations');
