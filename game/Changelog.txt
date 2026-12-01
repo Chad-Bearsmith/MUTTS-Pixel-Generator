@@ -1,3 +1,6 @@
+MUTTS Pixel Generator [v.122] — Stels Pistol in the first Block frame
+- Keep the original Stels Pistol artwork when the firearm is merged into the character sheet. The separate-renderer path still draws it once.
+
 MUTTS Pixel Generator [v.121] — Revolver firing poses
 - Restore the Revolver in both Fire tiles when Unity merges the firearm into the character sheet. The second tile moves the weapon and grip one pixel left for recoil.
 

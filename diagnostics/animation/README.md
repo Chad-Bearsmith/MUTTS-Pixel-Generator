@@ -1,5 +1,24 @@
 # Animation correction evidence
 
+## v.122 Stels Pistol in merged Block 1
+
+The Stels Pistol has 46 original texels in its first Block frame. In v.121, the duplicate-draw correction from v.117 cleared them in all rendering modes. That prevented a double grip when Unity drew the firearm separately, but removed the gun when Unity merged the firearm into its character atlas.
+
+v.122 applies that correction only when the firearm is detached and the rebuild uses the separate renderer. An attached firearm or a full-sheet rebuild using `forceMerge` retains the original tile. This uses the same private firearm layer and original swatch and hand-color passes.
+
+- **Atlas verification.** A private Unity player built each of 76 selections twice, once with its ordinary renderer and once with a forced merge. All 76 ordinary atlases matched v.121 byte for byte. In the merged sheets, 28 Stels selections changed only in Block 1. Each repaired tile matched Unity's output on v.116, before the duplicate-draw fix. The other 48 merged sheets matched v.121 throughout. The matrix covered all 23 selectable firearms and Empty on Human and Merman with Alien, Space Back and Blue Shield, all 25 firearm swatches on a layered Furry, and hide, show and clear transitions.
+- **Playback.** With the two original Animators enabled in a private scene, both Block poses matched their atlas tiles on Human, Merman with Alien and Furry with Angel. The test sampled 24 character draws across v.121 and v.122 in the separate and attached configurations. The ordinary player and PNG export display the first idle frame.
+
+### Shot and Block frame comparison
+
+Each image shows the same Human through four Shot poses (row 10) and two Block poses (row 12). A shows the authored firearm tiles, including the restored Stels Pistol tile. B preserves that artwork and fills empty firearm tiles using the separate firearm's playback position. For each of the nine illustrated fills, a screen capture of the character and firearm drawn together supplied a check on the position, grip and color. The B rows illustrate a possible sheet change.
+
+| Firearm | Frames with original firearm art | Comparison |
+| --- | --- | --- |
+| AK-47 and 20 other firearms | None of the six | [AK-47 frames](shot-block-ak-47.png) |
+| Revolver | Shot 1–4 | [Revolver frames](shot-block-revolver.png) |
+| Stels Pistol | Shot 1–4 and Block 1 | [Stels Pistol frames](shot-block-stels-pistol.png) |
+
 ## v.121 Revolver Fire tiles
 
 In v.120 the original Revolver layer had no artwork in either Fire tile in row 11. The normal editor could still show the gun by drawing it separately. When Unity merged the firearm into the character sheet, the Revolver disappeared from both poses. [Compare both repaired poses in private Unity playback](v121-revolver-fire.png)

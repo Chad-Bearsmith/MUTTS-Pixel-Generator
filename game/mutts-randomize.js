@@ -305,5 +305,5 @@
     requestAnimationFrame(poll);
   }
 
-  window.MUTTSRandomize = { build: 121, connect, submit: key => submit(key) };
+  window.MUTTSRandomize = { build: 122, connect, submit: key => submit(key) };
 })();
