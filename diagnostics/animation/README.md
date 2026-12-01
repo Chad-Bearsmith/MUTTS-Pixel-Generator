@@ -1,5 +1,15 @@
 # Animation correction evidence
 
+## v.121 Revolver Fire tiles
+
+In v.120 the original Revolver layer had no artwork in either Fire tile in row 11. The normal editor could still show the gun by drawing it separately. When Unity merged the firearm into the character sheet, the Revolver disappeared from both poses. [Compare both repaired poses in private Unity playback](v121-revolver-fire.png)
+
+The repair uses the Revolver's own 43 Ready texels, including its five hand-color markers. Fire 1 uses their Ready position. Fire 2 shifts them one texel left, the recoil used by 21 of the 22 firearms that already had both poses. The native builder applies the selected swatch, hand color and shield ordering. It keeps these poses for an attached firearm or a full-sheet rebuild requested with `CharacterBuilder.Rebuild(forceMerge: true)`.
+
+- **Full-sheet comparison.** A private v.120 build loaded a reference texture with the two Revolver poses supplied directly in the original artwork. On v.121, Unity's merged atlases matched that reference across all 76 selections. Against unmodified v.120, 28 Revolver selections changed only in the two Fire tiles. The other 48 matched across the entire 576 × 928 atlas. The matrix included all 23 selectable firearms on Human and Merman with Alien, Space Back and Blue Shield, all 25 firearm swatches on a Furry with Angel, Hellsing, Cape, Space Back and Blue Shield, and hide, show and clear sequences.
+- **Playback.** In a private scene with the original Animators enabled, F played both attached Fire poses on Human, Merman with Alien and Furry with Angel. Each of the six v.121 character draws matched its merged tile, and Unity issued no separate firearm draw during those poses. In the normal detached configuration, F and Q continued to draw the Revolver separately. The public preview and PNG export use the first idle frame.
+- **Native controls.** The helper checks the item key, original Ready silhouette, private copy and both empty destinations. The fixture compares the complete output and original arrays, including all five grip markers, and tests changed donor pixels, occupied targets, an unrelated key and aliased buffers.
+
 ## v.120 firing and Heal playback
 
 On v.119, pressing F or Q with the Firearm slot empty produced a visible muzzle flash. The first effect draw changed 257 screen pixels for F and 463 for Q on a newly loaded Human. The same issue appeared with a Magic Wand equipped by itself. Unity's detached firearm setting stays enabled even after the editor clears or hides the item. The firing action used that setting to select an animation, then spawned the effect regardless of the selection. [See the before and after in private Unity playback](v120-firing.png)

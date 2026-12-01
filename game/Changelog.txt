@@ -1,3 +1,6 @@
+MUTTS Pixel Generator [v.121] — Revolver firing poses
+- Restore the Revolver in both Fire tiles when Unity merges the firearm into the character sheet. The second tile moves the weapon and grip one pixel left for recoil.
+
 MUTTS Pixel Generator [v.120] — Firing effects
 - Fire and PowerFire now require a visible equipped firearm in animation playback. Clearing or hiding it also stops the firing sound and recoil on the next trigger.
 
