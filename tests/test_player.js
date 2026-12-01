@@ -15,7 +15,7 @@ async function testStartup(index, build, userAgent = '') {
     const warning = {style: {}, children: [], appendChild(child) { this.children.push(child); }};
     const loader = {};
     const elements = {
-        '#unity-container': {}, '#unity-canvas': canvas, '#unity-loading-bar': loadingBar,
+        '#preview-shortcuts': {hidden: true}, '#unity-container': {}, '#unity-canvas': canvas, '#unity-loading-bar': loadingBar,
         '#unity-progress-bar-full': {style: {}}, '#unity-warning': warning,
     };
     let redraw;
@@ -41,7 +41,7 @@ async function testStartup(index, build, userAgent = '') {
     const settle = () => new Promise(resolve => setImmediate(resolve));
     await settle();
     assert.equal(canvas.style.visibility, 'hidden');
-    if (build !== 132) {
+    if (build !== 133) {
         assert.equal(connected, false);
         assert.equal(loadingBar.style.display, 'none');
         assert.match(warning.children[0].textContent, /Refresh the page/);
@@ -63,13 +63,13 @@ async function testStartup(index, build, userAgent = '') {
 async function main() {
     const index = source('index.html');
     const scripts = [...index.matchAll(/<script src="([^"]+)"><\/script>/g)].map(match => match[1]);
-    const release = '?build=132';
+    const release = '?build=133';
     assert.deepEqual(scripts, ['offline-ui.js', 'mutts-static-idle.js', 'mutts-sprite-atlas.js', 'mutts-randomize.js'].map(name => name + release));
-    assert(index.includes('<title>MUTTS Pixel Generator [v.132]</title>'));
+    assert(index.includes('<title>MUTTS Pixel Generator [v.133]</title>'));
     for (const asset of ['loader.js', 'framework.js', 'wasm', 'data']) assert(index.includes('/WebGL.' + asset + release));
-    await testStartup(index, 131);
     await testStartup(index, 132);
-    await testStartup(index, 132, 'Android');
+    await testStartup(index, 133);
+    await testStartup(index, 133, 'Android');
     assert(!index.includes('<button'));
     assert.deepEqual([...index.matchAll(/<canvas id="([^"]+)"/g)].map(match => match[1]), ['unity-canvas']);
     assert(index.includes("form-action 'none'"));
@@ -159,7 +159,7 @@ async function main() {
         document.currentScript = { src: new URL(name, location.href).href };
         vm.runInContext(source(name.split('?')[0]), sandbox, { filename: name });
     }
-    assert.equal(window.MUTTSRandomize.build, 132);
+    assert.equal(window.MUTTSRandomize.build, 133);
     let tabHandled = false;
     windowEvents.get('keydown')({ key: 'Tab', stopImmediatePropagation() { tabHandled = true; } });
     assert(tabHandled, 'Unity cannot capture browser Tab navigation');
@@ -170,7 +170,7 @@ async function main() {
     xhr.withCredentials = true;
     xhr.send();
     assert.equal(xhr.withCredentials, false);
-    for (const target of ['https://other.test/', 'Build/WebGL.data?token=example', 'Build/WebGL.data?build=131', 'Build/WebGL.data', './index.html']) {
+    for (const target of ['https://other.test/', 'Build/WebGL.data?token=example', 'Build/WebGL.data?build=132', 'Build/WebGL.data', './index.html']) {
         await assert.rejects(window.fetch(target));
         assert.throws(() => xhr.open('GET', target));
     }

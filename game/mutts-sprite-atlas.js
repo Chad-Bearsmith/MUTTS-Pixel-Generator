@@ -5,6 +5,7 @@
   const width = 576, height = 928, tile = 64, idleY = 64;
   const contexts = new WeakMap(), frames = new WeakMap(), spritePrograms = new WeakMap();
   let activeTexture = null;
+  let heightOffset = () => 0;
   const drawWaiters = [];
 
   // Resolving during a Unity draw resumes startup after its render callback returns.
@@ -119,7 +120,7 @@
             const dw = Math.round(w * scale), dh = Math.round(h * scale);
             const anchorX = w / 2 - h * 0.4;
             viewport.call(this, x + Math.round(anchorX * (1 - dw / w)),
-              y + Math.round(h / 2 * (1 - dh / h) - h / 600), dw, dh);
+              y + Math.round(h / 2 * (1 - dh / h) - h / 600 + heightOffset() * dh / h), dw, dh);
             try { return draw.apply(this, args); }
             finally { viewport.call(this, x, y, w, h); }
           }
@@ -129,5 +130,5 @@
     }
   }
 
-  window.MUTTSSpriteAtlas = { nextPlayerDraw, idle: () => frames.get(activeTexture), idleFrame: () => frames.get(activeTexture)?.frame };
+  window.MUTTSSpriteAtlas = { nextPlayerDraw, trackHeight: getOffset => { heightOffset = getOffset; }, idle: () => frames.get(activeTexture), idleFrame: () => frames.get(activeTexture)?.frame };
 })();

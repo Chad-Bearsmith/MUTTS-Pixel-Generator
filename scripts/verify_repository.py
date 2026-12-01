@@ -42,12 +42,13 @@ import patch_native_player_v129 as jump_wrist
 import patch_native_player_v130 as block_mask
 import patch_native_player_v131 as hidden_body
 import patch_native_player_v132 as playback
+import patch_native_player_v133 as shortcuts
 R=Path(__file__).resolve().parents[1]
 H=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 EXPECTED={
   'baselines/previous-v87.wasm':'0c47dc29fec0446fa5e8',
   'baselines/previous-v88.wasm':'12e3640b5f08041ed6fc',
-  'game/Build/WebGL.wasm':'80eefeb2eff1ef44',
+  'game/Build/WebGL.wasm':'4fc2568d1455c03a',
   'game/Build/WebGL.data':'4f5ca8b0a0fa4fc894ae',
 }
 for name,prefix in EXPECTED.items():
@@ -380,16 +381,26 @@ v131_bodies=tail.v89.code_bodies(v131_sections[10])
 assert len(v131_bodies)==len(v130_bodies)
 assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v130_bodies,v131_bodies)) if a!=b]==[keyed_underlay.BUILDER,71956]
 print('PASS v131 changes only the optional arm copies and private empty layer merge')
-active_native=(R/'game/Build/WebGL.wasm').read_bytes()
-assert active_native==playback.build(v131_native)
-active_sections=dict(tail.v89.sections(active_native))
-assert active_sections.keys()==v131_sections.keys()
-assert all(active_sections[sid]==v131_sections[sid] for sid in v131_sections if sid not in (6,7,10))
-active_bodies=tail.v89.code_bodies(active_sections[10])
-assert len(active_bodies)==len(v131_bodies)
-assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v131_bodies,active_bodies)) if a!=b]==[playback.CONTROLS_START]
+v132_native=playback.build(v131_native)
+v132_sections=dict(tail.v89.sections(v132_native))
+assert v132_sections.keys()==v131_sections.keys()
+assert all(v132_sections[sid]==v131_sections[sid] for sid in v131_sections if sid not in (6,7,10))
+v132_bodies=tail.v89.code_bodies(v132_sections[10])
+assert len(v132_bodies)==len(v131_bodies)
+assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v131_bodies,v132_bodies)) if a!=b]==[playback.CONTROLS_START]
 print('PASS v132 only changes CharacterControls.Start and exposes existing Unity methods')
-m=json.loads((R/'game/MUTTS-v132-Build-Manifest.json').read_text())
+active_native=(R/'game/Build/WebGL.wasm').read_bytes()
+assert active_native==shortcuts.build(v132_native)
+active_sections=dict(tail.v89.sections(active_native))
+assert active_sections.keys()==v132_sections.keys()
+assert all(active_sections[sid]==v132_sections[sid] for sid in v132_sections if sid not in (6,7,10))
+active_bodies=tail.v89.code_bodies(active_sections[10])
+assert len(active_bodies)==len(v132_bodies)
+assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v132_bodies,active_bodies)) if a!=b]==sorted([shortcuts.UPDATE, shortcuts.MOVE, shortcuts.ATTACK, shortcuts.FIXED])
+print('PASS v133 changes only the preview input and movement functions')
+m=json.loads((R/'game/MUTTS-v133-Build-Manifest.json').read_text())
+v132=json.loads((R/'game/MUTTS-v132-Build-Manifest.json').read_text())
+assert m['sourceV132PlayerWasmSHA256']==tail.sha256(v132_native)==v132['newNativeWasmSHA256']
 v131=json.loads((R/'game/MUTTS-v131-Build-Manifest.json').read_text())
 assert m['sourceV131PlayerWasmSHA256']==tail.sha256(v131_native)==v131['newNativeWasmSHA256']
 v130=json.loads((R/'game/MUTTS-v130-Build-Manifest.json').read_text())
@@ -511,5 +522,5 @@ assert (R/'game/Changelog.txt').read_text().startswith(title)
 # Imported traces retain their original producer identity.
 for f in (R/'diagnostics/v88').glob('PixelHero-v88-IdleAutoHandTrace*.json'):
  assert json.loads(f.read_text())['result']['build']=='Pixel Hero Maker [v.88]'
-print('PASS v132 Web manifest, product titles, source references, and diagnostics')
+print('PASS v133 Web manifest, product titles, source references, and diagnostics')
 print('NOTE: no browser gameplay testing performed by this script')

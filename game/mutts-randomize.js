@@ -182,100 +182,156 @@
     return string;
   }
 
-  // Times are in seconds from the character's original controller and clips.
-  // Short actions hold their last pose briefly so that the end is visible.
-  const animations = [
-    ['Idle', 1], ['Ready', 0.5], ['Walk', 0.5], ['Run', 0.4], ['Jump', 1/6],
-    ['Fall', 0], ['Land', 1/12], ['Climb', 1/3], ['Roll', 0.6], ['GetDown', 1/12],
-    ['Crouch', 0], ['Crawl', 0.5], ['StandUp', 1/6], ['Push', 1/3],
-    ['Jab', 0.25], ['Slash', 1/3], ['Shot', 1/3], ['Block', 1/3], ['Fire', 1/12],
-    ['Power Fire', 0.1], ['Hit', 0.1], ['Heal', 0.1], ['Die', 1/6],
+  // Order also defines the rows of the original Canvas / Panel / Controls legend.
+  const shortcuts = [
+    ['i', 'Idle'], ['r', 'Ready'], ['ArrowLeft', 'Move Left', 'Left'],
+    ['ArrowRight', 'Move Right', 'Right'], ['Shift', 'Run', 'Shift+Move'],
+    ['ArrowUp', 'Jump', 'Up'], ['ArrowDown', 'Crouch', 'Down'], ['n', 'Roll'],
+    ['c', 'Climb'], ['p', 'Push'], ['j', 'Jab'], ['s', 'Slash'], ['o', 'Bow Shot'],
+    ['f', 'Fire'], ['q', 'Power Fire'], ['b', 'Block'], ['d', 'Die'],
+    ['l', 'Blink'], ['h', 'Hit'], ['e', 'Heal'],
   ];
-  const looping = new Set(['Idle', 'Ready', 'Walk', 'Run', 'Climb', 'Crawl']);
+  const directionalBits = {ArrowUp: 26, ArrowDown: 27, ArrowRight: 28, ArrowLeft: 29, Shift: 30};
+  const shortcutKeys = new Set(shortcuts.map(([key]) => key));
+  const caption = ([key, name, label]) => name + ' [' + (label || key.toUpperCase()) + ']';
 
-  function createSelector(module, layers, panel, coordinates) {
+  function createLegend(module, rect, textType, coordinates) {
     const a = module.asm;
-    const source = word(module, layers.get('Weapon').controls, 20);
-    const selector = a.mutts_instantiate(source, panel, 0, 0);
-    const options = a.mutts_get_options(selector, 0);
-    const original = a.mutts_get_options(source, 0);
-    const list = word(module, options, 8);
-    const sourceList = word(module, original, 8);
-    if (options === original || list === sourceList || word(module, options, 12) < animations.length) {
-      throw Error('Unity animation menu could not be initialized.');
-    }
-    for (let i = 0; i < animations.length; i++) {
-      const item = word(module, list, 16 + 4 * i);
-      if (item === word(module, sourceList, 16 + 4 * i)) throw Error('Shared Unity menu option.');
-      const caption = animations[i][0].replace('GetDown', 'Sit Down').replace('StandUp', 'Stand Up');
-      a.mutts_option_text(item, managedString(module, caption), 0);
-      a.mutts_option_image(item, 0, 0);
-    }
-    module.HEAPU32[(options + 12) / 4] = animations.length;
-    module.HEAPU32[(options + 16) / 4]++;
-    a.mutts_select_item(selector, 0, 0);
-    a.mutts_refresh_dropdown(selector, 0);
-    const rect = a.mutts_transform(selector, 0);
-    const pair = (method, x, y) => {
+    const object = a.mutts_game_object(rect, 0);
+    const original = a.mutts_component(object, textType, 0);
+    a.mutts_set_active(object, 1, 0);
+    if (!original) throw Error('Unity shortcut legend was not found.');
+    // Retain the original legend, font and rect. Give each line its own row so
+    // that its pointer target stays aligned independently of font metrics.
+    a.mutts_set_text(original, managedString(module, ''), 0);
+    const setPair = (method, row, x, y) => {
       module.HEAPF32.set([x, y], coordinates / 4);
-      method(rect, coordinates, 0);
+      method(row, coordinates, 0);
     };
-    pair(a.mutts_anchor_min, 0.5, 0.5);
-    pair(a.mutts_anchor_max, 0.5, 0.5);
-    pair(a.mutts_pivot, 0.5, 0.5);
-    pair(a.mutts_rect_size, 280, 56);
-    // Coordinates are relative to the preview panel center.
-    pair(a.mutts_set_position, 0, 290);
-    return selector;
+    let template = original;
+    shortcuts.forEach((entry, i) => {
+      const label = a.mutts_instantiate(template, rect, 0, 0);
+      template = label; // clone a leaf, never the parent containing existing rows
+      const row = a.mutts_transform(label, 0);
+      setPair(a.mutts_anchor_min, row, 0, 1 - (i + 1) / shortcuts.length);
+      setPair(a.mutts_anchor_max, row, 1, 1 - i / shortcuts.length);
+      setPair(a.mutts_rect_size, row, 0, 0);
+      setPair(a.mutts_set_position, row, 0, 0);
+      a.mutts_text_alignment(label, 5, 0); // TextAnchor.MiddleRight
+      a.mutts_text_size(label, 25, 0);
+      a.mutts_set_text(label, managedString(module, caption(entry)), 0);
+    });
+    return object;
   }
 
-  function connectPlayback(module, selector) {
+  function connectShortcuts(module, legend, canvas, focusPreview) {
     const a = module.asm;
-    const builder = word(module, a.mutts_editor.value, 20);
-    const character = word(module, builder, 12);
+    const character = word(module, word(module, a.mutts_editor.value, 20), 12);
     const animator = word(module, character, 16);
-    const firearm = word(module, character, 24);
-    const gunAnimator = word(module, firearm, 16);
     const controls = a.mutts_character_controls.value;
     if (!controls || word(module, controls, 12) !== character) throw Error('Unity preview character was not found.');
     a.mutts_enable_behaviour(animator, 1, 0);
-    a.mutts_enable_behaviour(gunAnimator, 1, 0);
-    const state = (layer, name) => {
-      const hash = a.mutts_animator_hash(managedString(module, (layer ? 'Fx' : 'Base') + ' Layer.' + name), 0);
-      if (!a.mutts_animator_has_state(animator, layer, hash, 0)) throw Error('Missing Unity animation ' + name);
-      return hash;
-    };
-    const hashes = animations.map(([name]) =>
-      state(name === 'Heal' || name === 'Hit' ? 1 : 0, name === 'Power Fire' ? 'Fire' : name));
-    const fxIdle = state(1, 'Idle');
-    const ready = hashes[1];
-    let selected = -1, start = 0, lastShot = -Infinity;
-    document.addEventListener('visibilitychange', () => { selected = -1; });
-    return now => {
-      if (document.hidden) return;
-      const index = a.mutts_dropdown_value(selector, 0);
-      const [name, duration] = animations[index];
-      if (index !== selected) {
-        start = now;
-        selected = index;
-        lastShot = -Infinity;
-        a.mutts_animator_play(animator, fxIdle, 1, 0, 0);
+    a.mutts_enable_behaviour(word(module, word(module, character, 24), 16), 1, 0);
+    // Let Unity simulate the jump and landing; draw the root at its initial
+    // height. Project through the active camera to account for display size.
+    const root = a.mutts_transform(character, 0);
+    const camera = a.mutts_main_camera(0);
+    const world = module._malloc(24);
+    if (!world || !camera) throw Error('Unity preview anchor is unavailable.');
+    const screen = world + 12;
+    a.mutts_position(world, root, 0);
+    const standingY = module.HEAPF32[world / 4 + 1];
+    window.MUTTSSpriteAtlas.trackHeight(() => {
+      a.mutts_position(world, root, 0);
+      const floats = module.HEAPF32;
+      if (floats[world / 4 + 1] === standingY) return 0;
+      a.mutts_project(screen, camera, world, 0);
+      const y = floats[screen / 4 + 1];
+      floats[world / 4 + 1] = standingY;
+      a.mutts_project(screen, camera, world, 0);
+      return floats[screen / 4 + 1] - y;
+    });
+    const hash = name => a.mutts_animator_hash(managedString(module, 'Fx Layer.' + name), 0);
+    const heal = hash('Heal'), fxIdle = hash('Idle');
+    const sources = new Map();
+    function press(source, key) {
+      if (!shortcutKeys.has(key) || sources.has(source)) return;
+      const alreadyHeld = [...sources.values()].includes(key);
+      sources.set(source, key);
+      if (alreadyHeld) return;
+      if (key === 'e') {
+        a.mutts_animator_play(animator, heal, 1, 0, 0);
+      } else {
+        const mask = 1 << (directionalBits[key] ?? key.charCodeAt(0) - 97);
+        a.mutts_keys_held.value |= mask;
+        a.mutts_keys_down.value |= mask;
       }
-      const elapsed = (now - start) / 1000;
-      if (name === 'Fire' || name === 'Power Fire') {
-        a.mutts_animator_play(animator, ready, 0, elapsed % 0.5 * 2, 0);
-        if (now - lastShot >= 900) {
-          a.mutts_preview_fire(controls, Number(name === 'Power Fire'), 0);
-          lastShot = now;
+    }
+    function release(source, cancelled = false) {
+      const key = sources.get(source);
+      if (!sources.delete(source) || key === 'e' || [...sources.values()].includes(key)) return;
+      const mask = 1 << (directionalBits[key] ?? key.charCodeAt(0) - 97);
+      a.mutts_keys_held.value &= ~mask;
+      if (cancelled) a.mutts_keys_down.value &= ~mask;
+      else a.mutts_keys_up.value |= mask;
+    }
+    function clear() {
+      sources.clear();
+      a.mutts_keys_held.value = a.mutts_keys_down.value = a.mutts_keys_up.value = 0;
+    }
+    function resetPreview() {
+      clear();
+      a.mutts_face(word(module, controls, 16), 1, 0);
+      a.mutts_character_idle(word(module, controls, 20), 0);
+      a.mutts_animator_play(animator, fxIdle, 1, 0, 0);
+    }
+
+    const panel = document.getElementById('preview-shortcuts');
+    const compact = window.matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 450px)');
+    const showLegend = () => a.mutts_set_active(legend, Number(!compact.matches), 0);
+    showLegend();
+    compact.addEventListener('change', showLegend);
+    for (const entry of shortcuts) {
+      const key = entry[0], button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = caption(entry);
+      button.addEventListener('pointerdown', event => {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        focusPreview();
+        button.setPointerCapture(event.pointerId);
+        press(event.pointerId, key);
+      });
+      button.addEventListener('pointerup', event => release(event.pointerId));
+      button.addEventListener('lostpointercapture', event => release(event.pointerId, true));
+      button.addEventListener('pointercancel', event => release(event.pointerId, true));
+      button.addEventListener('keydown', event => {
+        if (event.key === ' ' || event.key === 'Enter') {
+          event.preventDefault();
+          event.stopPropagation();
+          press(button, key);
         }
-        return;
-      }
-      const effect = name === 'Hit' || name === 'Heal';
-      const cycle = duration + (looping.has(name) ? 0 : 0.45);
-      const t = duration ? Math.min(1, (elapsed % cycle) / duration) : 0;
-      if (effect) a.mutts_animator_play(animator, hashes[0], 0, elapsed % 1, 0);
-      a.mutts_animator_play(animator, hashes[index], effect ? 1 : 0, t, 0);
-    };
+      });
+      button.addEventListener('keyup', event => {
+        if (event.key === ' ' || event.key === 'Enter') {
+          event.preventDefault();
+          event.stopPropagation();
+          release(button);
+        }
+      });
+      button.addEventListener('blur', () => release(button, true));
+      button.addEventListener('click', event => {
+        if (event.detail === 0 && !sources.has(button)) {
+          press(button, key);
+          release(button);
+        }
+      });
+      panel.appendChild(button);
+    }
+    window.addEventListener('blur', clear);
+    canvas.addEventListener('blur', clear);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) clear(); });
+    return {press, release, clear, resetPreview};
   }
 
   function createButtons(module, layers) {
@@ -288,13 +344,15 @@
     for (let i = 0; i < 4 && root; ++i) root = a.mutts_parent(root, 0);
     if (!root || text(module, a.mutts_name(root, 0)) !== 'Canvas') throw Error('Unity canvas was not found.');
     const panel = a.mutts_child(root, 2, 0);
-    let save = 0, presets = 0;
+    let save = 0, presets = 0, legend = 0;
     for (let i = 0, count = a.mutts_child_count(panel, 0); i < count; ++i) {
       const child = a.mutts_child(panel, i, 0);
       const name = text(module, a.mutts_name(child, 0));
+      if (name === 'Controls') legend = child;
       if (name === 'Save') save = child;
       if (name === 'Presets') presets = child;
     }
+    if (!legend) throw Error('Unity shortcut panel was not found.');
     if (!save) throw Error('Unity Export was not found.');
     if (presets) {
       const grid = a.mutts_game_object(presets, 0);
@@ -329,7 +387,7 @@
         a.mutts_set_text(label, managedString(module, caption), 0);
         return button;
       });
-      return [...buttons, createSelector(module, layers, panel, coordinates)];
+      return [...buttons, createLegend(module, legend, labelType, coordinates)];
     } finally {
       module._free(coordinates);
     }
@@ -348,17 +406,15 @@
     const layers = controlsFor(module, a.mutts_editor.value);
     consolidateOptions(module, layers);
     const defaults = startupOptions(module, layers);
-    const [randomButton, resetButton, selector] = createButtons(module, layers);
+    const [randomButton, resetButton, legend] = createButtons(module, layers);
     a.mutts_random_button.value = randomButton;
     a.mutts_reset_button.value = resetButton;
     const randomObject = a.mutts_game_object(randomButton, 0);
     const resetObject = a.mutts_game_object(resetButton, 0);
     const exportButton = a.mutts_export_button.value;
     const exportObject = a.mutts_game_object(exportButton, 0);
-    const play = connectPlayback(module, selector);
-    const selectorObject = a.mutts_game_object(selector, 0);
-    const buttons = [selector, resetButton, randomButton, exportButton];
-    const objects = [selectorObject, resetObject, randomObject, exportObject];
+    const buttons = [resetButton, randomButton, exportButton];
+    const objects = [resetObject, randomObject, exportObject];
     const focusButton = object => {
       const events = a.mutts_event_system(0);
       if (events) a.mutts_set_selected(events, object, 0);
@@ -366,26 +422,38 @@
     canvas.addEventListener('focus', () => {
       if (canvas.matches(':focus-visible')) focusButton(randomObject);
     });
-    submit = key => {
-      const moving = key === 'ArrowUp' || key === 'ArrowDown';
-      if (!moving && !['ArrowLeft', 'ArrowRight', 'Enter', ' '].includes(key)) return;
-      const events = a.mutts_event_system(0);
-      if (!events) return;
-      const selected = objects.indexOf(a.mutts_selected(events, 0));
-      if (moving) {
-        const next = selected < 0 ? (key === 'ArrowUp' ? 1 : 2) :
-          Math.max(0, Math.min(objects.length - 1, selected + (key === 'ArrowUp' ? -1 : 1)));
-        focusButton(objects[next]);
-      } else if (selected === 0) {
-        const delta = key === 'ArrowLeft' ? -1 : 1;
-        a.mutts_select_item(selector, (a.mutts_dropdown_value(selector, 0) + delta + animations.length) % animations.length, 0);
-      } else if (selected >= 0 && (key === 'Enter' || key === ' ')) {
-        a.mutts_submit(buttons[selected], 0, 0);
-      }
+    const focusPreview = () => {
+      canvas.focus({preventScroll: true});
+      focusButton(0);
     };
-    const poll = now => {
+    const input = connectShortcuts(module, legend, canvas, focusPreview);
+    let previewFocused = true;
+    canvas.addEventListener('pointerdown', event => {
+      const rect = canvas.getBoundingClientRect();
+      const x = (event.clientX - rect.left) * 960 / rect.width;
+      const y = (event.clientY - rect.top) * 600 / rect.height;
+      previewFocused = x >= 135 && x <= 345 && y >= 48 && y < 408;
+      if (previewFocused) focusPreview();
+      else input.clear();
+    });
+    submit = (key, pressed = true, source = key) => {
+      if (!pressed) { input.release(source); return true; }
+      const events = a.mutts_event_system(0);
+      const selected = events ? objects.indexOf(a.mutts_selected(events, 0)) : -1;
+      if (selected >= 0 && ['ArrowUp', 'ArrowDown', 'Enter', ' '].includes(key)) {
+        if (key === 'Enter' || key === ' ') a.mutts_submit(buttons[selected], 0, 0);
+        else focusButton(objects[Math.max(0, Math.min(objects.length - 1, selected + (key === 'ArrowUp' ? -1 : 1)))]);
+        return true;
+      }
+      const normalized = key.length === 1 ? key.toLowerCase() : key;
+      if (!shortcutKeys.has(normalized) || (!previewFocused && selected < 0 && events && a.mutts_selected(events, 0))) return false;
+      focusPreview();
+      previewFocused = true;
+      input.press(source, normalized);
+      return true;
+    };
+    const poll = () => {
       requestAnimationFrame(poll);
-      play(now);
       if (a.mutts_export_pending.value) {
         a.mutts_export_pending.value = 0;
         window.MUTTSExport.download();
@@ -401,7 +469,7 @@
       const action = resetting ? 'Reset' : 'Randomize';
       try {
         if (resetting) {
-          a.mutts_select_item(selector, 0, 0);
+          input.resetPreview();
           reset(module, defaults);
         } else {
           randomize(module);
@@ -416,5 +484,5 @@
     requestAnimationFrame(poll);
   }
 
-  window.MUTTSRandomize = { build: 132, connect, submit: key => submit(key) };
+  window.MUTTSRandomize = { build: 133, connect, submit: (...args) => submit(...args) };
 })();

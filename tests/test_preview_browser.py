@@ -1,9 +1,10 @@
-"""Check the public Unity animation menu with real pointer input and PNG downloads.
+"""Check the public Unity animation shortcuts with real pointer input and PNG downloads.
 
 Run with Python Playwright, Chromium, and Pillow installed. An optional URL
 selects a deployed player. By default the test serves game/ on loopback.
 """
 import argparse
+import io
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -42,7 +43,7 @@ def exercise(browser, url, options, touch):
                 return image.convert('RGBA')
 
         def preview_frames():
-            # Read only the preview from the rendered page, excluding the menu and buttons.
+            # Sample the fixed preview over its shadow.
             area = dict(x=rect['x'] + rect['width'] * 0.20, y=rect['y'] + rect['height'] * 0.38,
                         width=rect['width'] * 0.10, height=rect['height'] * 0.13)
             images = set()
@@ -53,11 +54,36 @@ def exercise(browser, url, options, touch):
 
         idle_png = export()
         assert idle_png.size == (320, 320)
+        if not touch:
+            # Export still has Unity focus. Navigate to Randomize and back.
+            page.keyboard.press('ArrowUp')
+            page.keyboard.press('ArrowDown')
+            with page.expect_download(timeout=10000) as event:
+                page.keyboard.press('Enter')
+            assert event.value.suggested_filename == 'SpriteSheet.png'
         idle = preview_frames()
         assert len(idle) >= 2, 'Idle should animate before user input'
-        click(300, 125)  # Open Unity Dropdown
-        click(220, 213)  # Walk
+        buttons = page.get_by_role('group', name='Animation shortcuts').get_by_role('button')
+        assert buttons.count() == 20
+        if touch:
+            assert all(button.bounding_box()['height'] >= 44 for button in buttons.all())
+        click(240, 275)  # Give the preview keyboard focus.
+        if touch:
+            target = page.get_by_role('button', name='Move Right [Right]', exact=True)
+            box = target.bounding_box()
+            point = {'x': box['x'] + box['width']/2, 'y': box['y'] + box['height']/2}
+            session = page.context.new_cdp_session(page)
+            session.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [point]})
+        else:
+            page.keyboard.down('ArrowRight')
         walk = preview_frames()
+        if touch:
+            session.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+        else:
+            page.keyboard.up('ArrowRight')
+        # A moving character that leaves the anchor would lose its skin here.
+        assert all(any(rgb == (246, 202, 159) for _, rgb in
+                       Image.open(io.BytesIO(frame)).convert('RGB').getcolors(100000)) for frame in walk)
         assert len(walk) >= 2 and walk.difference(idle), 'Walk should display distinct poses'
         assert export().tobytes() == idle_png.tobytes()
         click(240, 475)  # Randomize

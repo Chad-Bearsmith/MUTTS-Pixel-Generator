@@ -64,15 +64,6 @@ for (const [j, [label, names]] of Object.entries(catalogs).entries()) {
     }
 }
 
-const selector = 24000, selectorOptions = 24100, optionArray = 24200;
-const sourceOptions = rows.get('Weapon').options;
-write(sourceOptions + 8, 25000);
-write(selectorOptions + 8, optionArray);
-write(selectorOptions + 12, 32);
-for (let i = 0; i < 32; ++i) {
-    write(optionArray + 16 + 4 * i, 26000 + 16 * i);
-    write(25016 + 4 * i, 27000 + 16 * i);
-}
 const character = 28000, builder = 28100, controlsPointer = 28200, firearm = 28300;
 write(120, builder);
 write(builder + 12, character);
@@ -80,7 +71,8 @@ write(character + 16, 28400);
 write(character + 24, firearm);
 write(firearm + 16, 28500);
 write(controlsPointer + 12, character);
-let animation = 0;
+write(controlsPointer + 16, 28600);
+write(controlsPointer + 20, 28700);
 const states = [];
 const events = [], frames = [], activation = [], destroyed = [], captions = [], positions = [];
 let focus, selectedObject, first, draws, error, clones = 0, downloads = 0;
@@ -92,13 +84,17 @@ const exportCaption = writeText(9024, 'Export');
 const canvasName = writeText(9088, 'Canvas');
 const saveName = writeText(9152, 'Save');
 const presetsName = writeText(9280, 'Presets');
-const panelChildren = [10096, 10112]; // Presets, Save
+const controlsName = writeText(9360, 'Controls');
+const panelChildren = [10096, 10112, 10128]; // Presets, Save, Controls
 const lookup = (key, address) => [...rows.values()].find(row => row[key] === address);
 const inBatch = (event, ...args) => {
     assert.equal(batch.value, 1);
     events.push([event, ...args]);
 };
 const asm = {
+    mutts_keys_held: {value: 0}, mutts_keys_down: {value: 0}, mutts_keys_up: {value: 0},
+    mutts_face() {}, mutts_character_idle() {}, mutts_text_size() {}, mutts_text_alignment() {},
+    mutts_main_camera: () => 1, mutts_position() {}, mutts_project() {},
     mutts_character_controls: {value: controlsPointer},
     mutts_enable_behaviour: () => {},
     mutts_animator_hash: ptr => String.fromCharCode(...chars.subarray((ptr+12)/2, (ptr+12)/2+words[(ptr+8)/4])),
@@ -120,7 +116,7 @@ const asm = {
     mutts_export_pending: exportPending,
     mutts_transform: pointer => pointer === rows.get('Cape').dropdown ? 10000 : pointer === 10224 ? 10032 : 10040,
     mutts_parent: pointer => pointer + 1,
-    mutts_name: pointer => ({10004: canvasName, 10096: presetsName, 10112: saveName})[pointer],
+    mutts_name: pointer => ({10004: canvasName, 10096: presetsName, 10128: controlsName, 10112: saveName})[pointer],
     mutts_child_count: parent => { assert.equal(parent, 10064); return panelChildren.length; },
     mutts_child: (parent, index) => parent === 10064 ? panelChildren[index] :
         ({'10004,2': 10064, '10112,0': 10144, '10032,0': 10176, '10040,0': 10184})[[parent, index]],
@@ -132,15 +128,16 @@ const asm = {
     mutts_caption: () => 20000,
     mutts_type: pointer => pointer === 20000 ? 1 : 2,
     mutts_game_object: pointer => pointer,
-    mutts_component: (object, type) => ({'10144,1': 10200, '10112,2': 10208, '10176,1': 10216, '10184,1': 10232})[[object, type]],
+    mutts_component: (object, type) => ({'10128,1': 28800, '10144,1': 10200, '10112,2': 10208, '10176,1': 10216, '10184,1': 10232})[[object, type]],
     mutts_get_text: () => exportCaption,
     mutts_instantiate: (original, parent, worldPositionStays) => {
-        if (original === rows.get('Weapon').dropdown) return selector;
+        if (parent === 10128) return 28816;
         assert.deepEqual([original, parent, worldPositionStays], [10208, 10064, 0]);
         return 10224 + 16 * clones++;
     },
     mutts_alloc_string: length => { write(9216 + 8, length); return 9216; },
     mutts_set_text: (label, text) => {
+        if (label >= 28800) return;
         assert([10216, 10232].includes(label));
         const start = (text + 12) / 2;
         captions.push(String.fromCharCode(...chars.subarray(start, start + words[(text + 8) / 4])));
@@ -161,7 +158,6 @@ const asm = {
         else { assert.equal(pointer, 10224); pending.value++; }
     },
     mutts_dropdown_value: dropdown => {
-        if (dropdown === selector) return animation;
         const label = [...rows].find(([, r]) => r.dropdown === dropdown)[0];
         return label in catalogs ? 0 : layers.indexOf(label);
     },
@@ -173,10 +169,10 @@ const asm = {
         assert.equal(batch.value, 1);
         floats.set(floats.subarray(rgba / 4, rgba / 4 + 4), (row + 40) / 4);
     },
-    mutts_get_options: pointer => pointer === selector ? selectorOptions : lookup('dropdown', pointer).options,
+    mutts_get_options: pointer => lookup('dropdown', pointer).options,
     mutts_get_swatches: pointer => lookup('controls', pointer).swatches,
     mutts_hide_options: dropdown => inBatch('close', dropdown),
-    mutts_select_item: (dropdown, index) => dropdown === selector ? animation = index : inBatch('select', dropdown, index),
+    mutts_select_item: (dropdown, index) => inBatch('select', dropdown, index),
     mutts_press_swatch: button => {
         if (error) throw Error('test failure');
         inBatch('swatch', button);
@@ -187,16 +183,18 @@ const asm = {
         events.push(['rebuild']);
     },
 };
-const canvas = {matches: () => true, addEventListener: (_event, handler) => { focus = handler; }};
+const canvas = {focus() {}, matches: () => true, addEventListener: (event, handler) => { if (event === 'focus') focus = handler; }};
+const panel = {appendChild() {}};
 const alerts = [];
 const window = {
-    MUTTSSpriteAtlas: {idleFrame: () => [1]},
+    addEventListener() {}, matchMedia: () => ({matches: false, addEventListener() {}}),
+    MUTTSSpriteAtlas: {idleFrame: () => [1], trackHeight() {}},
     MUTTSExport: {download: () => downloads++},
     alert: msg => alerts.push(msg),
 };
 vm.runInNewContext(script, {
     window,
-    document: {addEventListener() {}, getElementById: id => id === 'unity-canvas' && canvas},
+    document: {addEventListener() {}, createElement: () => ({addEventListener() {}}), getElementById: id => id === 'unity-canvas' ? canvas : panel},
     requestAnimationFrame: fn => frames.push(fn),
     Math: {random: () => draws++ === 0 ? first : .999, floor: Math.floor, min: Math.min, max: Math.max},
     console: {error() {}},
@@ -223,13 +221,14 @@ for (const [label, mapName, indices] of [
         indices.map(i => array + 96 + i * 96));
     rows.get(label).count = indices.length;
 }
-assert.deepEqual(activation, [[10096, 0]], 'only the preset grid is deactivated');
+assert.deepEqual(activation, [[10096, 0], [10128, 1], [10128, 1]]);
 assert.deepEqual(destroyed, [10096], 'only the preset grid is removed');
 assert.equal(asm.mutts_random_button.value, 10224);
 assert.equal(asm.mutts_reset_button.value, 10240);
 assert.equal(asm.mutts_export_button.value, 10208);
 assert.deepEqual(captions, ['Randomize', 'Reset']);
-assert.deepEqual(positions, [[10032, 0, 97], [10040, 0, 169], [10040, 0, 290]]);
+assert.deepEqual(positions.slice(0, 2), [[10032, 0, 97], [10040, 0, 169]]);
+assert.equal(positions.length, 22);
 window.MUTTSRandomize.submit('Enter');
 assert.equal(pending.value, 0);
 focus();
@@ -291,14 +290,16 @@ for (const [i, {row}] of [...rows.values()].entries()) {
     assert.equal(words[(row + 36) / 4], 0);
     assert.deepEqual([...floats.subarray((row + 40) / 4, (row + 56) / 4)], [1, 1, 1, 1]);
 }
-window.MUTTSRandomize.submit('ArrowUp');
-window.MUTTSRandomize.submit('ArrowRight');
-assert.equal(animation, 1);
-frames.shift()(1000);
-assert.deepEqual(states.at(-1), ['Base Layer.Ready', 0, 0]);
-window.MUTTSRandomize.submit('ArrowLeft');
-frames.shift()(1500);
-assert.deepEqual(states.at(-1), ['Base Layer.Idle', 0, 0]);
+window.MUTTSRandomize.submit('e');
+assert.deepEqual(states.at(-1), ['Fx Layer.Heal', 1, 0]);
+window.MUTTSRandomize.submit('ArrowRight', true, 'keyboard');
+assert.equal(asm.mutts_keys_held.value, 1 << 28);
+window.MUTTSRandomize.submit('ArrowRight', true, 'touch');
+window.MUTTSRandomize.submit('ArrowRight', false, 'keyboard');
+assert.equal(asm.mutts_keys_held.value, 1 << 28);
+window.MUTTSRandomize.submit('ArrowRight', false, 'touch');
+assert.equal(asm.mutts_keys_held.value, 0);
+assert(asm.mutts_keys_up.value & (1 << 28));
 error = true;
 pending.value++;
 frames.shift()();

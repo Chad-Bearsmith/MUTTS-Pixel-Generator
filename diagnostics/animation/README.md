@@ -1,5 +1,12 @@
 # Animation correction evidence
 
+## v.133 keyboard and touch shortcuts
+
+The original Controls object in the Unity preview panel supplies the desktop shortcut legend. On narrow screens and short touch displays the same shortcuts appear as larger buttons below the canvas. The original character controller consumes press, hold and release input from both devices. E plays the existing Heal effect. Holding Shift with a direction selects Run. Jump uses the original vertical physics while the renderer keeps the character's root over the shadow.
+
+- **Unity playback.** Desktop Chromium exercised 19 keys or key combinations on the starting Human and on a Merman with Alien, Small Backpack, Blue Shield and Bolt. The armed character used all four Shot and both Block poses without a detached firearm during those draws. The three Die poses came from the character atlas. Both types of muzzle flash appeared when firing Bolt, and neither appeared for the unarmed Human.
+- **Player controls.** Desktop key holds and Android-emulated touch holds animated the character at the preview anchor. Mouse and touch exports matched the default idle PNG throughout movement. Reset restored the starting outfit and Idle. With Export focused, Up and Down navigated between action buttons and Enter produced a PNG download.
+
 ## v.132 animated preview
 
 The native Unity dropdown above the character selects 23 animations. Both original Animators run in the editor. Walk, Run and Climb play in place. Fire and Power Fire use the original firing action, including its check for a visible firearm. The character, detached gun and effects share one viewport transform. The PNG exporter continues to capture first-idle artwork on each outfit rebuild.

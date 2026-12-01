@@ -12,3 +12,14 @@ body{display:flex;align-items:flex-start;justify-content:center;padding:16px 0 0
  #unity-container.unity-desktop{width:min(960px,100vw);height:auto;aspect-ratio:8/5}
  #unity-container.unity-desktop #unity-canvas{width:100% !important;height:auto !important;aspect-ratio:8/5}
 }
+/* The Unity Controls rect spans x=9..129, y=48..552 in its 960×600 canvas.
+   The accessible hit targets follow the same equal-height rows as the native labels. */
+#preview-shortcuts:not([hidden]){position:absolute;left:0.9375%;top:8%;width:12.5%;height:84%;display:grid;grid-auto-rows:1fr}
+#preview-shortcuts button{margin:0;border:0;padding:0;background:transparent;color:transparent;cursor:pointer;touch-action:manipulation;user-select:none}
+#preview-shortcuts button:focus-visible{outline:2px solid #48bfce;outline-offset:-2px}
+#preview-shortcuts button:active{background:rgba(56,180,192,.18)}
+@media(max-width:700px),(pointer:coarse) and (max-height:450px){
+ #preview-shortcuts:not([hidden]){position:absolute;box-sizing:border-box;left:0;top:100%;width:100%;height:auto;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:4px;padding:8px}
+ #preview-shortcuts button{min-height:44px;background:#343434;color:#fff;font:600 14px/1.2 Arial,sans-serif;border-radius:3px}
+ #preview-shortcuts button:active{background:#227a83}
+}

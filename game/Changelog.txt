@@ -1,3 +1,6 @@
+MUTTS Pixel Generator [v.133] — Animation shortcuts
+- Restored the Unity keyboard legend and in-place character controls. The shortcut rows also accept pointer input, with larger buttons on narrow screens.
+
 MUTTS Pixel Generator [v.132] — Animated character preview
 - Select a Unity animation above the character to play it in place. Reset returns to Idle. Export saves the first idle frame.
 

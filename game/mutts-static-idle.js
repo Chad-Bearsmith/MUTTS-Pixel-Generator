@@ -66,15 +66,25 @@ function exportIdle(){
  }finally{busy=false;}
 }
 window.MUTTSExport={download:exportIdle};
-// Capture before Unity's keyboard listener. Tab keeps browser focus traversal.
-window.addEventListener('keydown',ev=>{
- const active=document.activeElement;
- if(active&&/^(input|textarea|select)$/i.test(active.tagName))return;
- if(!active||active===document.body||active.id==='unity-canvas'){
-  if(ev.ctrlKey||ev.metaKey||ev.altKey||ev.key==='Escape')return;
-  if(ev.key==='Tab'){ev.stopImmediatePropagation();return;}
-  if(active?.id==='unity-canvas'&&!ev.repeat)window.MUTTSRandomize?.submit?.(ev.key);
-  ev.preventDefault();ev.stopImmediatePropagation();
+// Keep browser traversal and editor focus independent of the preview controller.
+const captured = new Set();
+window.addEventListener('keydown', ev => {
+ const active = document.activeElement;
+ if (ev.key === 'Tab') { ev.stopImmediatePropagation(); return; }
+ if (active?.id !== 'unity-canvas' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+ const source = ev.code || ev.key;
+ if ((ev.repeat && captured.has(source)) || (!ev.repeat && window.MUTTSRandomize?.submit(ev.key, true, source))) {
+  captured.add(source);
+  ev.preventDefault();
+  ev.stopImmediatePropagation();
  }
-},true);
+}, true);
+window.addEventListener('keyup', ev => {
+ const source = ev.code || ev.key;
+ if (!captured.delete(source)) return;
+ window.MUTTSRandomize?.submit(ev.key, false, source);
+ ev.preventDefault();
+ ev.stopImmediatePropagation();
+}, true);
+window.addEventListener('blur', () => captured.clear());
 })();
