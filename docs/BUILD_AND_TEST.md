@@ -22,7 +22,7 @@ On Windows, run these from the project root in PowerShell with `py` or `python` 
 
 ## Native helper rebuild (only when deliberately modifying its C source)
 
-Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.115.
+Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.116.
 
 Example toolchain commands (Linux/macOS compatible shell, adjust for your Clang installation):
 
@@ -55,7 +55,8 @@ zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -W
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_pose_gear_v112.wasm prototype/native_pose_gear_v112.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_slash_v114.wasm prototype/native_slash_v114.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_pistol_roll_v115.wasm prototype/native_pistol_roll_v115.c
-python scripts/patch_native_player_v115.py
+zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_climb_weapons_v116.wasm prototype/native_climb_weapons_v116.c
+python scripts/patch_native_player_v116.py
 python scripts/verify_repository.py
 python scripts/run_tests.py --full
 ```
@@ -93,6 +94,8 @@ The v.113 patcher generates its native function from `prototype/armor_pose_sites
 The v.114 patcher checks the selected Weapon and its original tile silhouette before cloning the layer. The helper writes white into the reviewed effect spans on the clone. The regression test uses an independent transcription of the original art in `tests/v114-weapon-tiles.json`.
 
 The v.115 helper runs on the private Firearm clone before shield composition and hand recoloring. Its fixture checks the frame 8 Pistol silhouette, the five grip sites, the reconstructed frame 7 placement, and byte identity outside the target.
+
+The v.116 helper shares the v.114 private Weapon clone. Its fixtures check each selected inventory icon, both climbing frames, the swatch colors and byte identity outside the carried artwork.
 
 ## Native tests are not gameplay tests
 

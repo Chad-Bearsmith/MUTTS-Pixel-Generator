@@ -1,0 +1,185 @@
+{
+  "Knife": {
+    "iconOrigin": [
+      14,
+      12
+    ],
+    "icon": [
+      ".A..",
+      "ABA.",
+      "ACDA",
+      "ACDA",
+      "ACDA",
+      "AAAA",
+      "AEFA",
+      "AEFA",
+      "AEFA",
+      ".AA."
+    ],
+    "climbOrigin": [
+      30,
+      13
+    ],
+    "climb": [
+      ".AA.",
+      "AFEA",
+      "AFEA",
+      "AAAA",
+      "ADCA",
+      "ADCA",
+      "ADCA",
+      ".ABA",
+      "..A."
+    ]
+  },
+  "Sword": {
+    "iconOrigin": [
+      13,
+      9
+    ],
+    "icon": [
+      "..A...",
+      ".ABA..",
+      ".ACBA.",
+      ".ACBA.",
+      ".ACBA.",
+      ".ACBA.",
+      ".ACBA.",
+      ".ACBA.",
+      ".ACBD.",
+      "AEEEEA",
+      ".FGGF.",
+      ".FGGF.",
+      ".FGGF.",
+      "..FF.."
+    ],
+    "climbOrigin": [
+      29,
+      13
+    ],
+    "climb": [
+      "..FF..",
+      ".FGGF.",
+      ".FGGF.",
+      "AEEEEA",
+      ".DBCA.",
+      ".ABCA.",
+      ".ABCA.",
+      ".ABCA.",
+      ".ABCA.",
+      ".ABCA.",
+      ".ABCA.",
+      "..ABA.",
+      "...A.."
+    ]
+  },
+  "Broadsword": {
+    "iconOrigin": [
+      13,
+      8
+    ],
+    "icon": [
+      "..AA..",
+      ".ABCA.",
+      ".ABCA.",
+      ".ABCA.",
+      ".ABCA.",
+      ".ABCA.",
+      ".ABCA.",
+      ".ABCA.",
+      ".ABCA.",
+      "ADDDDA",
+      ".AEFA.",
+      ".AEFA.",
+      ".AEFA.",
+      "..AA.."
+    ],
+    "climbOrigin": [
+      29,
+      13
+    ],
+    "climb": [
+      "..AA..",
+      ".AFEA.",
+      ".AFEA.",
+      "ADDDDA",
+      ".ACBA.",
+      ".ACBA.",
+      ".ACBA.",
+      ".ACBA.",
+      ".ACBA.",
+      ".ACBA.",
+      ".ACBA.",
+      ".ACBA.",
+      "..AA.."
+    ]
+  },
+  "Magic Wand": {
+    "iconOrigin": [
+      14,
+      11
+    ],
+    "icon": [
+      ".A.",
+      "ABA",
+      "ACA",
+      "ADA",
+      "ADA",
+      "ADA",
+      "ADA",
+      "ADA",
+      "ADA",
+      "ADA",
+      "AAA"
+    ],
+    "climbOrigin": [
+      30,
+      12
+    ],
+    "climb": [
+      "AAA",
+      "ADA",
+      "ADA",
+      "ADA",
+      "ADA",
+      "ADA",
+      "ADA",
+      "ACA",
+      "ABA",
+      ".A."
+    ]
+  },
+  "Axe": {
+    "iconOrigin": [
+      13,
+      11
+    ],
+    "icon": [
+      "AAAAAA",
+      "ABBBCA",
+      "ADBBCA",
+      "ABBBCA",
+      "AAAAAA",
+      "ADA...",
+      "ADA...",
+      "ADA...",
+      "ADA...",
+      "AAA..."
+    ],
+    "climbOrigin": [
+      30,
+      13
+    ],
+    "climb": [
+      "AAAAAA",
+      "ABBBCA",
+      "ADBBCA",
+      "ABBBCA",
+      "AAAAAA",
+      "ADA...",
+      "ADA...",
+      "ADA...",
+      "AAA..."
+    ]
+  }
+}

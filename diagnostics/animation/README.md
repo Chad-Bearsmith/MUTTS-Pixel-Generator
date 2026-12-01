@@ -1,5 +1,19 @@
 # Animation correction evidence
 
+## v.116 back-carried weapons during climbs
+
+In v.115, Axe, Broadsword, Knife, Magic Wand and Sword disappeared in both climbing frames. Each of the other 99 selectable melee items had original climbing artwork. Private Unity playback confirmed that equipping any of the five produced the same climbing sprite as leaving Weapon empty.
+
+The two repaired poses use each weapon’s own inventory pixels and selected swatch. Hunter Knife supplied the placement reference for Knife, Iron Sword and the colored wands supplied the grip-up references for the blades and wand, and Small Axe and Woodcutter Axe supplied the head-up references for Axe. The repair runs on the Weapon layer so the original climbing draw order determines which pixels a cape covers.
+
+[Both climbing poses before and after the repair, including the cape comparison](v116-climbing-weapons.png)
+
+- **Swatches.** Each of the five weapons passed a pixel comparison in both complete climbing tiles for all 25 native Weapon swatch controls. Each item produced 25 distinct palettes.
+- **Layering.** Across 28 full-atlas comparisons with v.115, all 763 visible pixel changes were in the two climbing frames. The outfits included a bare Human, a layered Furry in Angel armor, and a layered Merman in Alien armor. In the layered outfits, the cape covered 344 repaired weapon pixels. All 13 controls, including hidden weapons and unaffected items, matched v.115 across the complete atlas.
+- **Playback.** The repaired player passed 53 on-screen outfit and pose comparisons, including both climbing frames for each of the five weapons, alone and with a cape. The jumping and landing audit also checked all 23 selectable firearms. Unity drew each firearm separately during jumps and again after landing. During climbing, the firearm appeared in the character atlas in both poses.
+
+The public preview and PNG export still use the first idle frame. The comparison image comes from a private Unity scene with the original Animators enabled.
+
 ## v.115 Pistol roll frame
 
 On v.114 the Pistol disappeared for the seventh frame of the roll. The original Pistol texture has a completely transparent cell there. The other 22 selectable firearms each have visible artwork in all nine roll frames. A private Unity playback capture reproduced the dropout on a Furry wearing Small Backpack and Blue Shield.

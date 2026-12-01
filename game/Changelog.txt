@@ -1,3 +1,6 @@
+MUTTS Pixel Generator [v.116] — Back-carried weapons while climbing
+- Show Axe, Broadsword, Knife, Magic Wand and Sword on the character’s back in both climbing frames, using the selected Weapon swatch and the normal equipment order.
+
 MUTTS Pixel Generator [v.115] — Pistol roll frame
 - Restore the Pistol and its five grip pixels in the seventh roll frame using the selected Pistol’s colors and the grip placement shared by Revolver and Stels Pistol.
 
