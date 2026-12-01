@@ -1,3 +1,6 @@
+MUTTS Pixel Generator [v.125] — Alien glove in Shot 1
+- Shift the forward glove patch one pixel left onto the hand. The glove uses the selected armor swatch and leaves the hand outline visible.
+
 MUTTS Pixel Generator [v.124] — Unarmed Shot and Block poses
 - Use the outfit’s unarmed poses for all four Shot frames and both Block frames when a firearm is equipped. Hide the separately rendered gun during those poses, including equipment changes mid-animation.
 

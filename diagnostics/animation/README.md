@@ -1,5 +1,13 @@
 # Animation correction evidence
 
+## v.125 Alien glove alignment in Shot 1
+
+On Merman with Alien armor, Bolt, Space Back and Blue Shield, the rightmost glove patch in Shot 1 sat one pixel to the right of the hand. On two consecutive rows it exposed the body swatch at x=35 and painted over the black outline at x=37. The arm artwork places the hand interior at x=35–36. [Compare the reported frame before and after](v125-alien-shot-hand.png)
+
+The builder checks the Alien armor key and the original Shot 1 glove silhouette, then shifts the two-by-two patch left on a private copy of the glove layer. This preserves the selected armor color and lets Unity draw the hand outline and any foreground equipment in their original order. Both ordinary unarmed composition and the firearm pose pass use this lookup.
+
+The comparison used 78 selections in the ordinary and forced-merge paths. A separate private copy of the v.124 player loaded source artwork with the glove repositioned before swatching or layering. Each of the 156 v.125 atlases matched that reference byte for byte. Coverage included the reported outfit with all 23 firearms and Empty, all 18 bodies, all 25 armor swatches, all five bows, Sword, and four other armor selections including Empty. Against v.124, exactly four pixels changed in each of the 148 Alien atlases, and all eight armor controls were identical. In private Unity playback, the character draw matched the repaired atlas for the reported Merman outfit and a Furry with Alien and Revolver, with separate and attached firearm rendering.
+
 ## v.124 unarmed Shot and Block
 
 With a firearm selected, all four Shot frames and both Block frames use the same pose, colors and layer order as the outfit with Firearm set to Empty. This supersedes the v.123 pose choice. The comparison image shows three Human selections followed by two layered outfits. [View the six frames](v124-unarmed-shot-block.png)
