@@ -1,3 +1,6 @@
+MUTTS Pixel Generator [v.120] — Firing effects
+- Fire and PowerFire now require a visible equipped firearm in animation playback. Clearing or hiding it also stops the firing sound and recoil on the next trigger.
+
 MUTTS Pixel Generator [v.119] — Firearms in the death animation
 - Show the equipped firearm in Die 1 only. Revolver and Stels Pistol use their own upright artwork. Shotgun lowers out of view after Die 1 and follows the original unarmed hand pose in Die 3.
 

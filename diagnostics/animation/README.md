@@ -1,5 +1,18 @@
 # Animation correction evidence
 
+## v.120 firing and Heal playback
+
+On v.119, pressing F or Q with the Firearm slot empty produced a visible muzzle flash. The first effect draw changed 257 screen pixels for F and 463 for Q on a newly loaded Human. The same issue appeared with a Magic Wand equipped by itself. Unity's detached firearm setting stays enabled even after the editor clears or hides the item. The firing action used that setting to select an animation, then spawned the effect regardless of the selection. [See the before and after in private Unity playback](v120-firing.png)
+
+v.120 checks the current character builder's effective Firearm key when a firing action begins. Hiding and clearing the item both empty the key. A visible firearm retains its native recoil, muzzle position and sound path. The patch changes one function, CharacterControls.Fire, which handles F and Q.
+
+- **Firing and return to Ready.** In private Chromium WebGL playback, all 23 selectable firearms displayed both sizes of muzzle flash, including all three effect sprites for each size. Unity drew the character, effect and separate firearm in that order. Empty, Magic Wand alone, hidden Bolt and removed Bolt produced zero firearm or flash draws on either input. Showing Bolt again restored both effects. The rest captures contained the Ready pose and no muzzle flash.
+- **Artwork and layers.** The 30 selections included Merman with Alien, Space Back, Blue Shield and Bolt, and Furry with Angel, Hellsing, Cape, Small Backpack, Blue Shield and Stels Pistol. All 240 sampled character draws matched their atlas tiles after blending. All 104 sampled separate firearm textures matched the selected original artwork and the outfit's grip color. Across the 27 selections captured on both versions, the full 576 × 928 RGBA atlases matched pixel for pixel.
+- **Heal.** The controller contains an independent Heal state on its effects layer. The original character controls have a Hit shortcut. For Heal, the test called Unity's Animator.Play on the existing state in a private build. On Human and both layered outfits, Heal briefly tinted the character green and returned to the original colors, while each separately drawn gun retained its ordinary tint. The 94 sampled Heal and return draws matched the source pixels blended with Unity's tint to within one 8-bit channel level.
+- **Full-sheet follow-up.** The Revolver source has two blank Fire tiles in row 11. All 22 other selectable firearms have art in those tiles. During actual F and Q playback the editor keeps the Body in Ready and draws the Revolver separately, so both shots showed the revolver. A future full-sheet export that reads row 11 directly will need its own Revolver artwork or composition of the separate draw.
+
+The public preview and PNG export use the first idle frame. The playback tests enabled the two original Animator components in a private scene.
+
 ## v.119 firearms in the first Die frame
 
 Every selectable firearm appears in Die 1 and leaves view for Die 2 and Die 3. On v.118, Revolver and Stels Pistol disappeared one frame early, and the selectable Shotgun remained in view for all three frames. [All 23 firearms in private Unity playback](v119-firearm-death-poses.png)
