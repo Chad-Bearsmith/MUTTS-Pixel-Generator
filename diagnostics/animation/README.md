@@ -1,5 +1,15 @@
 # Animation correction evidence
 
+## v.123 firearms throughout Shot and Block
+
+The approved B row is now used for the four Shot poses and both Block poses in the merged sheet. Across the 23 selectable firearms this fills 129 blank poses. Revolver and Stels Pistol retain their four original Shot poses each. Stels Pistol also retains its original first Block pose. [View the six merged frames on five outfits](v123-shot-block.png)
+
+The native builder uses the selected firearm's own Ready sprite, including its material and grip markers. That sprite matched the detached firearm's pixel placement across all 138 Shot and Block draws previously captured on a Furry with Small Backpack and Blue Shield. When an attached firearm or a forced merge needs the sprite, the helper checks its Ready silhouette and copies visible texels only into tiles that are entirely transparent in both the original firearm and its private copy. The original hand-color and shield passes then compose the outfit.
+
+- **Independent reference.** A private v.122 build loaded original textures with the 129 blank poses filled before Unity built the sheet. All 126 v.123 merged atlases matched that reference byte for byte. The test covered all 23 selectable firearms and Empty on Human and on Merman with Alien, Space Back and Blue Shield, all 25 firearm swatches for AK-47, Revolver and Stels Pistol on a layered Furry, and hide, show and clear transitions.
+- **Regression checks.** Across these selections, 484 merged pose tiles changed from v.122. Every change fell in a previously empty firearm pose in the two target rows. All nine authored firearm poses and all 126 ordinary detached atlases matched v.122.
+- **Unity playback.** A private v.123 scene played the six poses on Human with AK-47, Revolver and Stels Pistol, Merman with Alien and Bolt, and Furry with Angel and Stels Pistol. The on-screen character matched its native atlas in each pose with both renderer settings. The detached configuration supplied a separate firearm draw. The attached configuration displayed the gun in the character draw. The public preview and PNG export still use the first idle frame.
+
 ## v.122 Stels Pistol in merged Block 1
 
 The Stels Pistol has 46 original texels in its first Block frame. In v.121, the duplicate-draw correction from v.117 cleared them in all rendering modes. That prevented a double grip when Unity drew the firearm separately, but removed the gun when Unity merged the firearm into its character atlas.

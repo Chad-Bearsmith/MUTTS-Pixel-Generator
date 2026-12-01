@@ -32,12 +32,13 @@ import patch_native_player_v119 as death_firearms
 import patch_native_player_v120 as firing
 import patch_native_player_v121 as revolver_fire
 import patch_native_player_v122 as block_modes
+import patch_native_player_v123 as shot_block
 R=Path(__file__).resolve().parents[1]
 H=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 EXPECTED={
   'baselines/previous-v87.wasm':'0c47dc29fec0446fa5e8',
   'baselines/previous-v88.wasm':'12e3640b5f08041ed6fc',
-  'game/Build/WebGL.wasm':'dda568bcec36d76a',
+  'game/Build/WebGL.wasm':'37801cfa4e17a96b',
   'game/Build/WebGL.data':'4f5ca8b0a0fa4fc894ae',
 }
 for name,prefix in EXPECTED.items():
@@ -277,16 +278,28 @@ assert len(v121_bodies)==len(v120_bodies)+1
 assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v120_bodies,v121_bodies)) if a!=b]==[keyed_underlay.BUILDER]
 assert v121_bodies[-1]==tail.v89.body_from_helper(revolver_fire.HELPER)
 print('PASS v121 changes only CharacterBuilder.Rebuild and appends the Revolver Fire helper')
-active_native=(R/'game/Build/WebGL.wasm').read_bytes()
-assert active_native==block_modes.build(v121_native)
-active_sections=dict(tail.v89.sections(active_native))
-assert active_sections.keys()==v121_sections.keys()
-assert all(active_sections[i]==v121_sections[i] for i in v121_sections if i!=10)
-active_bodies=tail.v89.code_bodies(active_sections[10])
-assert len(active_bodies)==len(v121_bodies)
-assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v121_bodies,active_bodies)) if a!=b]==[keyed_underlay.BUILDER]
+v122_native=block_modes.build(v121_native)
+v122_sections=dict(tail.v89.sections(v122_native))
+assert v122_sections.keys()==v121_sections.keys()
+assert all(v122_sections[i]==v121_sections[i] for i in v121_sections if i!=10)
+v122_bodies=tail.v89.code_bodies(v122_sections[10])
+assert len(v122_bodies)==len(v121_bodies)
+assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v121_bodies,v122_bodies)) if a!=b]==[keyed_underlay.BUILDER]
 print('PASS v122 changes only CharacterBuilder.Rebuild')
-m=json.loads((R/'game/MUTTS-v122-Build-Manifest.json').read_text())
+active_native=(R/'game/Build/WebGL.wasm').read_bytes()
+assert active_native==shot_block.build(v122_native)
+active_sections=dict(tail.v89.sections(active_native))
+assert active_sections.keys()==v122_sections.keys()
+assert all(active_sections[sid]==v122_sections[sid] for sid in v122_sections if sid not in (3,10))
+active_bodies=tail.v89.code_bodies(active_sections[10])
+assert len(active_bodies)==len(v122_bodies)+1
+assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v122_bodies,active_bodies)) if a!=b]==[keyed_underlay.BUILDER]
+assert active_bodies[-1]==tail.v89.body_from_helper(shot_block.HELPER)
+print('PASS v123 changes only CharacterBuilder.Rebuild and appends the Shot and Block helper')
+m=json.loads((R/'game/MUTTS-v123-Build-Manifest.json').read_text())
+v122=json.loads((R/'game/MUTTS-v122-Build-Manifest.json').read_text())
+assert m['sourceV122PlayerWasmSHA256']==tail.sha256(v122_native)==v122['newNativeWasmSHA256']
+assert m['shotBlockHelperWasmSHA256']==H(shot_block.HELPER)
 v121=json.loads((R/'game/MUTTS-v121-Build-Manifest.json').read_text())
 assert m['sourceV121PlayerWasmSHA256']==tail.sha256(v121_native)==v121['newNativeWasmSHA256']
 v120=json.loads((R/'game/MUTTS-v120-Build-Manifest.json').read_text())
@@ -380,5 +393,5 @@ assert (R/'game/Changelog.txt').read_text().startswith(title)
 # Imported traces retain their original producer identity.
 for f in (R/'diagnostics/v88').glob('PixelHero-v88-IdleAutoHandTrace*.json'):
  assert json.loads(f.read_text())['result']['build']=='Pixel Hero Maker [v.88]'
-print('PASS v122 Web manifest, product titles, source references, and diagnostics')
+print('PASS v123 Web manifest, product titles, source references, and diagnostics')
 print('NOTE: no browser gameplay testing performed by this script')

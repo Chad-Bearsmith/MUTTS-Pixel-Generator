@@ -1,3 +1,6 @@
+MUTTS Pixel Generator [v.123] — Firearms throughout Shot and Block
+- Fill empty firearm tiles in the four Shot and two Block poses with the selected firearm and its grip at the playback position. Preserve all original firearm poses in those rows.
+
 MUTTS Pixel Generator [v.122] — Stels Pistol in the first Block frame
 - Keep the original Stels Pistol artwork when the firearm is merged into the character sheet. The separate-renderer path still draws it once.
 

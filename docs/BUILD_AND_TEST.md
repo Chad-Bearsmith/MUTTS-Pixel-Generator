@@ -22,7 +22,7 @@ On Windows, run these from the project root in PowerShell with `py` or `python` 
 
 ## Native helper rebuild (only when deliberately modifying its C source)
 
-Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.122.
+Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.123.
 
 Example toolchain commands (Linux/macOS compatible shell, adjust for your Clang installation):
 
@@ -60,7 +60,8 @@ zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -W
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_space_back_v118.wasm prototype/native_space_back_v118.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_death_firearms_v119.wasm prototype/native_death_firearms_v119.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_revolver_fire_v121.wasm prototype/native_revolver_fire_v121.c
-python scripts/patch_native_player_v122.py
+zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_shot_block_v123.wasm prototype/native_shot_block_v123.c
+python scripts/patch_native_player_v123.py
 python scripts/verify_repository.py
 python scripts/run_tests.py --full
 ```
@@ -112,6 +113,8 @@ The v.120 patch adds an early return to the editor character's firing action whe
 The v.121 helper copies the verified Revolver Ready pixels to its two empty Fire poses when CharacterBuilder keeps the firearm in the atlas. The v.119 and v.121 helpers share `prototype/native_firearm_atlas.h`. Recompiling the v.119 source with Zig 0.14.1 produces its original helper byte for byte.
 
 The v.122 regression test executes the Stels Block call condition from the shipped builder for both renderer settings and both values of forceMerge.
+
+The v.123 helper shares the merged firearm call site with v.121. Its native fixture covers source and clone validation, original and partially populated destination tiles, and all six tile coordinates.
 
 ## Native tests are not gameplay tests
 
