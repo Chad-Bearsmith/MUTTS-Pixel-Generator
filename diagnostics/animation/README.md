@@ -8,9 +8,17 @@ Chromium captured 30 before-and-after pairs of complete 576 × 928 Unity atlases
 
 The private playtest enabled both original Unity Animators. It captured complete idle and walk loops for Human + Axe, the layered Furry + Sword, Merman + Magic Wand and Werewolf + Alien + Small Backpack + Bolt. It also captured each melee swing through all four slash frames and the armed ready poses with a separate Bolt draw. Across 44 distinct outfit/pose combinations, all visible Body-draw texels matched the corresponding atlas and transparent texels preserved the scene background. The three slashes were visible at their expected colors on screen. The public preview and PNG export use the first idle frame.
 
-A second run compared repeated visits to the same pose. All 39 repeated Body draws matched their atlas after accounting for character movement. One combined walk capture showed three extra white texels below the Werewolf. Isolating the draws placed them outside Bolt’s screen bounds and the Body draw matched its reference. At the same screen position, 12 further v.113 captures and 13 v.114 captures of that walk pose matched byte for byte for the Body, Bolt, and combined result. The transient’s source remains unidentified.
+A second run compared repeated visits to the same pose. All 39 repeated Body draws matched their atlas after accounting for character movement. One combined walk capture showed three extra white texels below the Werewolf. Isolating the draws placed them outside Bolt’s screen bounds and the Body draw matched its reference. At the same screen position, 12 further v.113 captures and 13 v.114 captures of that walk pose matched byte for byte for the Body, Bolt, and combined result. The movement-effect trace below identifies the transient.
 
 [Three slash sequences and the armed walk, captured from Unity](v114-playback.png)
+
+### White pixels beneath the Werewolf
+
+Unity’s original `Run` effect draws the three white pixels under the feet. In the shipped `resources.assets`, the `Run` animation clip (object 346) references `Run_0`, `Run_1` and `Run_2` in order. Its first sprite (object 581) uses rectangle (0, 148, 48, 24) on the 288 × 172 `SpriteEffects` texture (object 146), measured from the bottom left. Decoding that rectangle gives exactly three opaque white texels, at x = 18–20 on its bottom row.
+
+In the private v.114 scene, equip Werewolf, Alien, Small Backpack and Bolt. Walk to the right edge, release Right, then press Right again. Capture the framebuffer immediately before and after the draw that samples the `Run_0` rectangle. On 14 draws during walk frame 1, that single draw produced exactly the same 44 white screen pixels as the original capture (x = 307–317, y = 295–298, measured from the top left). With the movement-effect draw suppressed in the test, all 24 observed `Run_0` calls in the right-edge control produced zero changed pixels. An unarmed Human also produced the strip when starting to run.
+
+For future animation checks, compare the character atlas to the Body draw and compare the firearm across its own draw. A framebuffer comparison spanning both can include movement effects rendered between them. The official first-idle preview and PNG export use the character atlas.
 
 ## v.113 remaining Armor sites
 
