@@ -232,24 +232,31 @@
     if (!controls || word(module, controls, 12) !== character) throw Error('Unity preview character was not found.');
     a.mutts_enable_behaviour(animator, 1, 0);
     a.mutts_enable_behaviour(word(module, word(module, character, 24), 16), 1, 0);
-    // Let Unity simulate the jump and landing; draw the root at its initial
-    // height. Project through the active camera to account for display size.
+    const controller = word(module, controls, 16);
     const root = a.mutts_transform(character, 0);
     const camera = a.mutts_main_camera(0);
     const world = module._malloc(24);
     if (!world || !camera) throw Error('Unity preview anchor is unavailable.');
     const screen = world + 12;
     a.mutts_position(world, root, 0);
-    const standingY = module.HEAPF32[world / 4 + 1];
+    const spawn = module.HEAPF32.slice(world / 4, world / 4 + 3);
+    // Convert 68 design pixels on each side of the shadow into world units.
+    a.mutts_project(screen, camera, world, 0);
+    const center = module.HEAPF32[screen / 4];
+    const groundY = module.HEAPF32[screen / 4 + 1] / canvas.height;
+    module.HEAPF32[world / 4]++;
+    a.mutts_project(screen, camera, world, 0);
+    const pixelsPerUnit = module.HEAPF32[screen / 4] - center;
+    if (!(pixelsPerUnit > 0)) throw Error('Unity preview scale is unavailable.');
+    const travel = (68 / 600) * canvas.height / (pixelsPerUnit * 16 / 15);
+    a.mutts_left_limit.value = spawn[0] - travel;
+    a.mutts_right_limit.value = spawn[0] + travel;
+    // Keep the top of a tall outfit visible even at the native jump apex.
     window.MUTTSSpriteAtlas.trackHeight(() => {
       a.mutts_position(world, root, 0);
-      const floats = module.HEAPF32;
-      if (floats[world / 4 + 1] === standingY) return 0;
       a.mutts_project(screen, camera, world, 0);
-      const y = floats[screen / 4 + 1];
-      floats[world / 4 + 1] = standingY;
-      a.mutts_project(screen, camera, world, 0);
-      return floats[screen / 4 + 1] - y;
+      const rise = module.HEAPF32[screen / 4 + 1] - groundY * canvas.height;
+      return rise > 0 ? Math.min(0.6 * rise, canvas.height * 0.22) - rise : 0;
     });
     const hash = name => a.mutts_animator_hash(managedString(module, 'Fx Layer.' + name), 0);
     const heal = hash('Heal'), fxIdle = hash('Idle');
@@ -281,7 +288,11 @@
     }
     function resetPreview() {
       clear();
-      a.mutts_face(word(module, controls, 16), 1, 0);
+      module.HEAPF32.set(spawn, world / 4);
+      a.mutts_world_position(root, world, 0);
+      module.HEAPF32.set([0, 0], screen / 4);
+      a.mutts_velocity(word(module, controller, 44), screen, 0);
+      a.mutts_face(controller, 1, 0);
       a.mutts_character_idle(word(module, controls, 20), 0);
       a.mutts_animator_play(animator, fxIdle, 1, 0, 0);
     }
@@ -374,19 +385,23 @@
     const coordinates = module._malloc(8);
     if (!coordinates) throw Error('Could not initialize the Unity action buttons.');
     try {
-      const buttons = ['Randomize', 'Reset'].map((caption, i) => {
+      const actions = [['Randomize', 2], ['Reset', 3], ['Export Animation', 0]];
+      const buttons = actions.map(([caption, steps]) => {
         const button = a.mutts_instantiate(original, panel, 0, 0);
         if (!button) throw Error('Could not clone the Unity Export button.');
         const rect = a.mutts_transform(button, 0);
         a.mutts_get_position(coordinates, save, 0);
         // The original is 64 Unity units tall. Leave an 8-unit gap.
-        module.HEAPF32[coordinates / 4 + 1] += 72 * (i + 1);
+        module.HEAPF32[coordinates / 4 + 1] += 72 * steps;
         a.mutts_set_position(rect, coordinates, 0);
         const child = a.mutts_child(rect, 0, 0);
         const label = a.mutts_component(a.mutts_game_object(child, 0), labelType, 0);
         a.mutts_set_text(label, managedString(module, caption), 0);
         return button;
       });
+      a.mutts_get_position(coordinates, save, 0);
+      module.HEAPF32[coordinates / 4 + 1] += 72;
+      a.mutts_set_position(save, coordinates, 0);
       return [...buttons, createLegend(module, legend, labelType, coordinates)];
     } finally {
       module._free(coordinates);
@@ -406,15 +421,16 @@
     const layers = controlsFor(module, a.mutts_editor.value);
     consolidateOptions(module, layers);
     const defaults = startupOptions(module, layers);
-    const [randomButton, resetButton, legend] = createButtons(module, layers);
+    const [randomButton, resetButton, atlasButton, legend] = createButtons(module, layers);
     a.mutts_random_button.value = randomButton;
     a.mutts_reset_button.value = resetButton;
+    a.mutts_atlas_button.value = atlasButton;
     const randomObject = a.mutts_game_object(randomButton, 0);
     const resetObject = a.mutts_game_object(resetButton, 0);
     const exportButton = a.mutts_export_button.value;
     const exportObject = a.mutts_game_object(exportButton, 0);
-    const buttons = [resetButton, randomButton, exportButton];
-    const objects = [resetObject, randomObject, exportObject];
+    const buttons = [resetButton, randomButton, exportButton, atlasButton];
+    const objects = [resetObject, randomObject, exportObject, a.mutts_game_object(atlasButton, 0)];
     const focusButton = object => {
       const events = a.mutts_event_system(0);
       if (events) a.mutts_set_selected(events, object, 0);
@@ -432,7 +448,7 @@
       const rect = canvas.getBoundingClientRect();
       const x = (event.clientX - rect.left) * 960 / rect.width;
       const y = (event.clientY - rect.top) * 600 / rect.height;
-      previewFocused = x >= 135 && x <= 345 && y >= 48 && y < 408;
+      previewFocused = x >= 135 && x <= 345 && y >= 48 && y < 366;
       if (previewFocused) focusPreview();
       else input.clear();
     });
@@ -455,8 +471,10 @@
     const poll = () => {
       requestAnimationFrame(poll);
       if (a.mutts_export_pending.value) {
+        const animation = a.mutts_export_pending.value === 2;
         a.mutts_export_pending.value = 0;
-        window.MUTTSExport.download();
+        if (animation) window.MUTTSExport.animation(module, word(module, a.mutts_editor.value, 20));
+        else window.MUTTSExport.download();
       }
       const resetting = a.mutts_reset_pending.value;
       if (resetting) {
@@ -484,5 +502,5 @@
     requestAnimationFrame(poll);
   }
 
-  window.MUTTSRandomize = { build: 133, connect, submit: (...args) => submit(...args) };
+  window.MUTTSRandomize = { build: 134, connect, submit: (...args) => submit(...args) };
 })();

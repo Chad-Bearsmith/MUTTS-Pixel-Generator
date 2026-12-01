@@ -34,18 +34,18 @@ def exercise(browser, url, options, touch):
                 page.mouse.click(*point)
             page.wait_for_timeout(300)
 
-        def export():
+        def export(animation=False):
             with page.expect_download(timeout=10000) as event:
-                click(240, 518)
+                click(240, 518 if animation else 475)
             download = event.value
-            assert download.suggested_filename == 'SpriteSheet.png'
+            assert download.suggested_filename == ('SpriteSheet-Animation.png' if animation else 'SpriteSheet.png')
             with Image.open(download.path()) as image:
                 return image.convert('RGBA')
 
         def preview_frames():
-            # Sample the fixed preview over its shadow.
-            area = dict(x=rect['x'] + rect['width'] * 0.20, y=rect['y'] + rect['height'] * 0.38,
-                        width=rect['width'] * 0.10, height=rect['height'] * 0.13)
+            # Use the entire movement area so edge poses are visible.
+            area = dict(x=rect['x'] + rect['width'] * 0.14, y=rect['y'] + rect['height'] * 0.08,
+                        width=rect['width'] * 0.22, height=rect['height'] * 0.46)
             images = set()
             for _ in range(14):
                 images.add(page.screenshot(clip=area))
@@ -61,6 +61,10 @@ def exercise(browser, url, options, touch):
             with page.expect_download(timeout=10000) as event:
                 page.keyboard.press('Enter')
             assert event.value.suggested_filename == 'SpriteSheet.png'
+        atlas = export(True)
+        assert atlas.size == (576, 928)
+        assert atlas.getchannel('A').getextrema() == (0, 255)
+        assert all(atlas.crop((0, y, 576, y + 64)).getbbox() for y in (160, 608, 736, 864))
         idle = preview_frames()
         assert len(idle) >= 2, 'Idle should animate before user input'
         buttons = page.get_by_role('group', name='Animation shortcuts').get_by_role('button')
@@ -81,21 +85,38 @@ def exercise(browser, url, options, touch):
             session.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
         else:
             page.keyboard.up('ArrowRight')
-        # A moving character that leaves the anchor would lose its skin here.
-        assert all(any(rgb == (246, 202, 159) for _, rgb in
-                       Image.open(io.BytesIO(frame)).convert('RGB').getcolors(100000)) for frame in walk)
-        assert len(walk) >= 2 and walk.difference(idle), 'Walk should display distinct poses'
+        def skin_center(frame):
+            image = Image.open(io.BytesIO(frame)).convert('RGB')
+            xs = [x for y in range(image.height) for x in range(image.width)
+                  if image.getpixel((x, y)) == (246, 202, 159)]
+            assert xs, 'Human must remain visible in the preview'
+            return (min(xs) + max(xs)) / 2
+
+        center = min(map(skin_center, idle))
+        assert max(map(skin_center, walk)) > center + rect['width'] * 0.045
         assert export().tobytes() == idle_png.tobytes()
-        click(240, 475)  # Randomize
+        assert export(True).tobytes() == atlas.tobytes()
+        click(240, 431)  # Randomize
         assert export().tobytes() != idle_png.tobytes()
-        click(240, 431)  # Reset
+        assert export(True).tobytes() != atlas.tobytes()
+        click(240, 388)  # Reset
         assert export().tobytes() == idle_png.tobytes()
-        assert preview_frames() <= idle, 'Reset must return the preview to Idle'
+        assert export(True).tobytes() == atlas.tobytes()
+        assert abs(min(map(skin_center, preview_frames())) - center) <= 1
         for y in (76, 187, 113):  # Body, Eyes, Head
             click(373, y)
         assert export().getchannel('A').getextrema() == (0, 0)
-        click(240, 431)
+        assert export(True).getchannel('A').getextrema() == (0, 0)
+        click(240, 388)
         assert export().tobytes() == idle_png.tobytes()
+        click(570, 410)  # Firearm dropdown
+        click(550, 330)  # Bolt in the original Unity menu
+        armed = export(True)
+        assert armed.crop((0, 0, 32, 32)).getbbox(), 'preserve the auxiliary firearm tile'
+        assert armed.crop((0, 160, 256, 224)).tobytes() != atlas.crop((0, 160, 256, 224)).tobytes()
+        for row in ((0, 608, 256, 672), (0, 736, 128, 800)):
+            assert armed.crop(row).tobytes() == atlas.crop(row).tobytes()
+        assert export(True).tobytes() == armed.tobytes()
         assert not errors, errors
         print('PASS', 'touch' if touch else 'mouse', 'animation, controls and PNG downloads', flush=True)
     finally:

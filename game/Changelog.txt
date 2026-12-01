@@ -1,3 +1,7 @@
+MUTTS Pixel Generator [v.134] — Preview movement and animation atlas export
+- Walk, run, crawl and jump within the preview. Reset returns the default Human to the shadow.
+- Use Export Animation to download the equipped character’s full transparent 576 × 928 atlas.
+
 MUTTS Pixel Generator [v.133] — Animation shortcuts
 - Restored the Unity keyboard legend and in-place character controls. The shortcut rows also accept pointer input, with larger buttons on narrow screens.
 

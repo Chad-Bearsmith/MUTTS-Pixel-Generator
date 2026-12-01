@@ -22,7 +22,7 @@ On Windows, run these from the project root in PowerShell with `py` or `python` 
 
 ## Native helper rebuild (only when deliberately modifying its C source)
 
-Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.133.
+Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.134.
 
 Example toolchain commands (Linux/macOS compatible shell, adjust for your Clang installation):
 
@@ -68,7 +68,7 @@ zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -W
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_arm_details_v128.wasm prototype/native_arm_details_v128.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_jump_wrist_v129.wasm prototype/native_jump_wrist_v129.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_block_mask_v130.wasm prototype/native_block_mask_v130.c
-python scripts/patch_native_player_v133.py
+python scripts/patch_native_player_v134.py
 python scripts/verify_repository.py
 python scripts/run_tests.py --full
 ```
@@ -142,6 +142,8 @@ The v.131 test executes both optional arm-copy guards taken from the current bui
 The v.132 patch exposes the existing Unity Animator and dropdown methods and captures CharacterControls at startup. The player enables the scene Animators after editor initialization. The viewport scales Unity's character, detached firearm and effects draws together. Export reads the first idle tile independently. Run `python tests/test_preview_browser.py` with Playwright Chromium and Pillow installed to exercise the preview controls, mouse and touch input, Reset, Randomize, visibility and PNG downloads. Use `--chromium` to select an installed Chromium executable or `--url` to run against Pages.
 
 The v.133 input bridge feeds held, pressed and released keys to the editor character's original Update, Move and Attack methods. FixedUpdate retains direction and vertical physics and suppresses horizontal displacement for this character. The browser test exercises shortcut input and PNG exports with desktop and touch input.
+
+In v.134, FixedUpdate bounds horizontal travel using the projected camera scale. Reset restores the original transform and clears the rigidbody velocity. Export Animation captures the forced-merge CharacterBuilder.Texture before Unity clears the auxiliary firearm tile and restores ordinary playback in the same callback. The PNG stores native straight-alpha RGBA and original frame geometry.
 
 ## Native tests are not gameplay tests
 

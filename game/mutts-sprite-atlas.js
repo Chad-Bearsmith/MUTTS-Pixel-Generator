@@ -70,7 +70,7 @@
 
   const gl = window.WebGL2RenderingContext?.prototype;
   if (gl) {
-    const viewport = gl.viewport;
+    const {viewport, scissor, enable, disable} = gl;
 
     function observe(name, update) {
       const original = gl[name];
@@ -81,6 +81,9 @@
         return result;
       };
     }
+    observe('enable', (ctx, [cap]) => { if (cap === ctx.SCISSOR_TEST) state(ctx).clipping = true; });
+    observe('disable', (ctx, [cap]) => { if (cap === ctx.SCISSOR_TEST) state(ctx).clipping = false; });
+    observe('scissor', (ctx, rect) => { state(ctx).clip = rect; });
     observe('viewport', (ctx, rect) => { state(ctx).viewport = rect; });
     observe('activeTexture', (ctx, [unit]) => { state(ctx).unit = unit - ctx.TEXTURE0; });
     observe('bindTexture', (ctx, [target, texture]) => {
@@ -121,8 +124,26 @@
             const anchorX = w / 2 - h * 0.4;
             viewport.call(this, x + Math.round(anchorX * (1 - dw / w)),
               y + Math.round(h / 2 * (1 - dh / h) - h / 600 + heightOffset() * dh / h), dw, dh);
+            // Clip oversized equipment to the preview panel. Preserve any
+            // narrower Unity clip and restore the exact GL state for UI draws.
+            const previous = s.clip || [0, 0, this.drawingBufferWidth, this.drawingBufferHeight];
+            let left = Math.round(x + anchorX - h * 100 / 600);
+            let right = Math.round(x + anchorX + h * 100 / 600);
+            let bottom = Math.round(y + h * 234 / 600), top = Math.round(y + h * 550 / 600);
+            if (s.clipping) {
+              left = Math.max(left, previous[0]);
+              right = Math.min(right, previous[0] + previous[2]);
+              bottom = Math.max(bottom, previous[1]);
+              top = Math.min(top, previous[1] + previous[3]);
+            }
+            scissor.call(this, left, bottom, Math.max(0, right - left), Math.max(0, top - bottom));
+            if (!s.clipping) enable.call(this, this.SCISSOR_TEST);
             try { return draw.apply(this, args); }
-            finally { viewport.call(this, x, y, w, h); }
+            finally {
+              if (!s.clipping) disable.call(this, this.SCISSOR_TEST);
+              scissor.call(this, ...previous);
+              viewport.call(this, x, y, w, h);
+            }
           }
         }
         return draw.apply(this, args);
@@ -130,5 +151,5 @@
     }
   }
 
-  window.MUTTSSpriteAtlas = { nextPlayerDraw, trackHeight: getOffset => { heightOffset = getOffset; }, idle: () => frames.get(activeTexture), idleFrame: () => frames.get(activeTexture)?.frame };
+  window.MUTTSSpriteAtlas = { nextPlayerDraw, trackHeight: callback => { heightOffset = callback; }, idle: () => frames.get(activeTexture), idleFrame: () => frames.get(activeTexture)?.frame };
 })();

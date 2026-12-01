@@ -41,7 +41,7 @@ async function testStartup(index, build, userAgent = '') {
     const settle = () => new Promise(resolve => setImmediate(resolve));
     await settle();
     assert.equal(canvas.style.visibility, 'hidden');
-    if (build !== 133) {
+    if (build !== 134) {
         assert.equal(connected, false);
         assert.equal(loadingBar.style.display, 'none');
         assert.match(warning.children[0].textContent, /Refresh the page/);
@@ -63,13 +63,13 @@ async function testStartup(index, build, userAgent = '') {
 async function main() {
     const index = source('index.html');
     const scripts = [...index.matchAll(/<script src="([^"]+)"><\/script>/g)].map(match => match[1]);
-    const release = '?build=133';
+    const release = '?build=134';
     assert.deepEqual(scripts, ['offline-ui.js', 'mutts-static-idle.js', 'mutts-sprite-atlas.js', 'mutts-randomize.js'].map(name => name + release));
-    assert(index.includes('<title>MUTTS Pixel Generator [v.133]</title>'));
+    assert(index.includes('<title>MUTTS Pixel Generator [v.134]</title>'));
     for (const asset of ['loader.js', 'framework.js', 'wasm', 'data']) assert(index.includes('/WebGL.' + asset + release));
-    await testStartup(index, 132);
     await testStartup(index, 133);
-    await testStartup(index, 133, 'Android');
+    await testStartup(index, 134);
+    await testStartup(index, 134, 'Android');
     assert(!index.includes('<button'));
     assert.deepEqual([...index.matchAll(/<canvas id="([^"]+)"/g)].map(match => match[1]), ['unity-canvas']);
     assert(index.includes("form-action 'none'"));
@@ -90,6 +90,7 @@ async function main() {
     class WebGL {
         constructor(id = 'unity-canvas') {
             this.canvas = { id, addEventListener: (name, listener) => { this.onRestored = listener; } };
+            this.SCISSOR_TEST = 3089;
             this.TEXTURE0 = 33984;
             this.TEXTURE_2D = 3553;
             this.FRAMEBUFFER = 36160;
@@ -109,11 +110,15 @@ async function main() {
         useProgram(program) { this.currentProgram = program; }
         getProgramParameter(program) { return program.uniforms.length; }
         getActiveUniform(program, index) { return { name: program.uniforms[index] }; }
+        enable(cap) { if (cap === this.SCISSOR_TEST) this.clipping = true; }
+        disable(cap) { if (cap === this.SCISSOR_TEST) this.clipping = false; }
+        scissor(...rect) { this.clip = rect; }
         viewport(...rect) { this.rect = rect; }
         texImage2D(...args) { this.lastUpload = args; return 'uploaded'; }
         texSubImage2D(...args) { this.lastUpload = args; return 'uploaded'; }
         drawArrays() {
             this.draws++;
+            this.clipAtDraw = this.clipping ? this.clip : null;
             this.viewportsAtDraw.push(this.rect);
             if (this.failDraw) throw Error('draw failed');
         }
@@ -159,7 +164,7 @@ async function main() {
         document.currentScript = { src: new URL(name, location.href).href };
         vm.runInContext(source(name.split('?')[0]), sandbox, { filename: name });
     }
-    assert.equal(window.MUTTSRandomize.build, 133);
+    assert.equal(window.MUTTSRandomize.build, 134);
     let tabHandled = false;
     windowEvents.get('keydown')({ key: 'Tab', stopImmediatePropagation() { tabHandled = true; } });
     assert(tabHandled, 'Unity cannot capture browser Tab navigation');
@@ -170,7 +175,7 @@ async function main() {
     xhr.withCredentials = true;
     xhr.send();
     assert.equal(xhr.withCredentials, false);
-    for (const target of ['https://other.test/', 'Build/WebGL.data?token=example', 'Build/WebGL.data?build=132', 'Build/WebGL.data', './index.html']) {
+    for (const target of ['https://other.test/', 'Build/WebGL.data?token=example', 'Build/WebGL.data?build=133', 'Build/WebGL.data', './index.html']) {
         await assert.rejects(window.fetch(target));
         assert.throws(() => xhr.open('GET', target));
     }
@@ -228,6 +233,15 @@ async function main() {
     gl.bindTexture(gl.TEXTURE_2D, {});
     gl.drawArrays();
     assert.deepEqual(gl.viewportsAtDraw.at(-1), previewViewport, 'separate firearm uses the same preview transform');
+    assert.deepEqual(gl.clipAtDraw, [140, 234, 200, 316], 'gear stays inside the preview');
+    assert.equal(gl.clipping, false);
+    gl.scissor(160, 250, 600, 80);
+    gl.enable(gl.SCISSOR_TEST);
+    gl.drawArrays();
+    assert.deepEqual(gl.clipAtDraw, [160, 250, 180, 80]);
+    assert.deepEqual(gl.clip, [160, 250, 600, 80], 'Unity clip restored for its next draw');
+    assert.equal(gl.clipping, true);
+    gl.disable(gl.SCISSOR_TEST);
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, {});
     gl.drawArrays();
     assert.deepEqual(gl.viewportsAtDraw.at(-1), originalViewport, 'offscreen draws retain the native transform');

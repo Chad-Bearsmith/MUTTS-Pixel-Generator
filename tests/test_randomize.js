@@ -75,7 +75,7 @@ write(controlsPointer + 16, 28600);
 write(controlsPointer + 20, 28700);
 const states = [];
 const events = [], frames = [], activation = [], destroyed = [], captions = [], positions = [];
-let focus, selectedObject, first, draws, error, clones = 0, downloads = 0;
+let focus, selectedObject, first, draws, error, clones = 0, downloads = 0, atlasDownloads = 0;
 const batch = { value: 0 };
 const pending = { value: 0 };
 const resetPending = { value: 0 };
@@ -94,7 +94,9 @@ const inBatch = (event, ...args) => {
 const asm = {
     mutts_keys_held: {value: 0}, mutts_keys_down: {value: 0}, mutts_keys_up: {value: 0},
     mutts_face() {}, mutts_character_idle() {}, mutts_text_size() {}, mutts_text_alignment() {},
-    mutts_main_camera: () => 1, mutts_position() {}, mutts_project() {},
+    mutts_atlas_button: {value: 0}, mutts_left_limit: {value: 0}, mutts_right_limit: {value: 0},
+    mutts_world_position() {}, mutts_velocity() {},
+    mutts_main_camera: () => 1, mutts_position() {}, mutts_project: (screen, _camera, world) => { floats[screen / 4] = floats[world / 4]; },
     mutts_character_controls: {value: controlsPointer},
     mutts_enable_behaviour: () => {},
     mutts_animator_hash: ptr => String.fromCharCode(...chars.subarray((ptr+12)/2, (ptr+12)/2+words[(ptr+8)/4])),
@@ -154,6 +156,7 @@ const asm = {
     mutts_selected: () => selectedObject,
     mutts_submit: pointer => {
         if (pointer === 10208) exportPending.value = 1;
+        else if (pointer === 10256) exportPending.value = 2;
         else if (pointer === 10240) resetPending.value++;
         else { assert.equal(pointer, 10224); pending.value++; }
     },
@@ -183,13 +186,13 @@ const asm = {
         events.push(['rebuild']);
     },
 };
-const canvas = {focus() {}, matches: () => true, addEventListener: (event, handler) => { if (event === 'focus') focus = handler; }};
+const canvas = {height: 600, focus() {}, matches: () => true, addEventListener: (event, handler) => { if (event === 'focus') focus = handler; }};
 const panel = {appendChild() {}};
 const alerts = [];
 const window = {
     addEventListener() {}, matchMedia: () => ({matches: false, addEventListener() {}}),
     MUTTSSpriteAtlas: {idleFrame: () => [1], trackHeight() {}},
-    MUTTSExport: {download: () => downloads++},
+    MUTTSExport: {download: () => downloads++, animation: (_module, ptr) => { assert.equal(ptr, builder); atlasDownloads++; }},
     alert: msg => alerts.push(msg),
 };
 vm.runInNewContext(script, {
@@ -226,9 +229,10 @@ assert.deepEqual(destroyed, [10096], 'only the preset grid is removed');
 assert.equal(asm.mutts_random_button.value, 10224);
 assert.equal(asm.mutts_reset_button.value, 10240);
 assert.equal(asm.mutts_export_button.value, 10208);
-assert.deepEqual(captions, ['Randomize', 'Reset']);
-assert.deepEqual(positions.slice(0, 2), [[10032, 0, 97], [10040, 0, 169]]);
-assert.equal(positions.length, 22);
+assert.equal(asm.mutts_atlas_button.value, 10256);
+assert.deepEqual(captions, ['Randomize', 'Reset', 'Export Animation']);
+assert.deepEqual(positions.slice(0, 2), [[10032, 0, 169], [10040, 0, 241]]);
+assert.equal(positions.length, 24);
 window.MUTTSRandomize.submit('Enter');
 assert.equal(pending.value, 0);
 focus();
@@ -242,6 +246,12 @@ frames.shift()();
 assert.equal(exportPending.value, 0);
 assert.equal(downloads, 1, 'an Export activation is consumed exactly once');
 assert.deepEqual(events, [], 'Export does not reset or randomize the editor');
+window.MUTTSRandomize.submit('ArrowDown');
+window.MUTTSRandomize.submit('Enter');
+frames.shift()();
+assert.equal(atlasDownloads, 1);
+assert.equal(downloads, 1);
+window.MUTTSRandomize.submit('ArrowUp');
 window.MUTTSRandomize.submit('ArrowUp');
 
 for (const [choice, selectedWeapon] of [[.1, 'Weapon'], [.9, 'Firearm']]) {
@@ -312,6 +322,6 @@ frames.length = 0;
 clones = 0;
 window.MUTTSRandomize.connect(moduleMock);
 frames.shift()();
-assert.deepEqual(captions.slice(-2), ['Randomize', 'Reset']);
+assert.deepEqual(captions.slice(-3), ['Randomize', 'Reset', 'Export Animation']);
 assert.deepEqual(destroyed, [10096]);
 console.log('PASS preset cleanup and Unity action buttons with and without the preset grid');
