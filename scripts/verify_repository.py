@@ -563,7 +563,7 @@ for group in ('unityAssets','activeScripts','activeCss'):
   assert H(R/'game'/n)==h,f'Manifest mismatch {n}'
 assert H(R/'game/index.html')==m['entryHTMLSHA256']
 title=f'MUTTS Pixel Generator [{m["version"]}]'
-assert f'<title>{title}</title>' in (R/'game/index.html').read_text()
+assert '<title>MUTTS Pixel Generator</title>' in (R/'game/index.html').read_text()
 assert f'productName: "{title}"' in (R/'game/index.html').read_text()
 assert (R/'game/Changelog.txt').read_text().startswith(title)
 # Imported traces retain their original producer identity.

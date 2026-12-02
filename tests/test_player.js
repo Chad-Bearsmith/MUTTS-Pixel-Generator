@@ -65,7 +65,7 @@ async function main() {
     const scripts = [...index.matchAll(/<script src="([^"]+)"><\/script>/g)].map(match => match[1]);
     const release = '?build=137';
     assert.deepEqual(scripts, ['offline-ui.js', 'mutts-static-idle.js', 'mutts-sprite-atlas.js', 'mutts-randomize.js'].map(name => name + release));
-    assert(index.includes('<title>MUTTS Pixel Generator [v.137]</title>'));
+    assert(index.includes('<title>MUTTS Pixel Generator</title>'));
     for (const asset of ['WebGL.loader.js', 'WebGL.framework.js', 'WebGL.wasm', 'WebGL-v137.data']) assert(index.includes('/' + asset + release));
     await testStartup(index, 136);
     await testStartup(index, 137);

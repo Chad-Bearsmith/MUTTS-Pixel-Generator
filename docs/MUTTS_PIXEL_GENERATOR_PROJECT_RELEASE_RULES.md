@@ -6,7 +6,7 @@ GitHub Pages is the sole official distribution. Push tested changes directly to 
 
 ## Player and export
 
-Use the exact title `MUTTS Pixel Generator [v.N]` in the browser tab and Unity product metadata. Keep the build key, current manifest, README, player instructions and changelog consistent when changing the player. Use `SpriteSheet.png` as the default sprite export filename and preserve user-selected filenames where supported.
+Use `MUTTS Pixel Generator` for the browser tab title and `MUTTS Pixel Generator [v.N]` for the Unity product name. Keep the build key, current manifest, README, player instructions and changelog consistent when changing the player. Use `SpriteSheet.png` as the default sprite export filename and preserve user-selected filenames where supported.
 
 Keep the same-origin asset restrictions and local PNG export. Stage only the player files specified by the Pages workflow. Store development tools and diagnostic evidence outside the published site.
 
