@@ -117,6 +117,10 @@ def exercise(browser, url, options, touch):
         for row in ((0, 608, 256, 672), (0, 736, 128, 800)):
             assert armed.crop(row).tobytes() == atlas.crop(row).tobytes()
         assert export(True).tobytes() == armed.tobytes()
+        click(714, 419)  # Cyan Firearm swatch
+        cyan_bolt = export(True)
+        assert cyan_bolt.getpixel((163, 583)) == (255, 255, 255, 255), 'Slash 3 arc'
+        assert cyan_bolt.getpixel((163, 594)) == (0, 205, 249, 255), 'Bolt highlight'
         assert not errors, errors
         print('PASS', 'touch' if touch else 'mouse', 'animation, controls and PNG downloads', flush=True)
     finally:

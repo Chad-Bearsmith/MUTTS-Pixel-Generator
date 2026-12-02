@@ -22,7 +22,7 @@ On Windows, run these from the project root in PowerShell with `py` or `python` 
 
 ## Native helper rebuild (only when deliberately modifying its C source)
 
-Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.134.
+Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.135.
 
 Example toolchain commands (Linux/macOS compatible shell, adjust for your Clang installation):
 
@@ -68,7 +68,8 @@ zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -W
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_arm_details_v128.wasm prototype/native_arm_details_v128.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_jump_wrist_v129.wasm prototype/native_jump_wrist_v129.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_block_mask_v130.wasm prototype/native_block_mask_v130.c
-python scripts/patch_native_player_v134.py
+zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_slash_v135.wasm prototype/native_slash_v135.c
+python scripts/patch_native_player_v135.py
 python scripts/verify_repository.py
 python scripts/run_tests.py --full
 ```
@@ -144,6 +145,8 @@ The v.132 patch exposes the existing Unity Animator and dropdown methods and cap
 The v.133 input bridge feeds held, pressed and released keys to the editor character's original Update, Move and Attack methods. FixedUpdate retains direction and vertical physics and suppresses horizontal displacement for this character. The browser test exercises shortcut input and PNG exports with desktop and touch input.
 
 In v.134, FixedUpdate bounds horizontal travel using the projected camera scale. Reset restores the original transform and clears the rigidbody velocity. Export Animation captures the forced-merge CharacterBuilder.Texture before Unity clears the auxiliary firearm tile and restores ordinary playback in the same callback. The PNG stores native straight-alpha RGBA and original frame geometry.
+
+The v.135 helper was compiled with Zig 0.14.1. Its Slash 3 mask catalogue uses original 64 × 64 frame coordinates. Each cropped tile records the effect (`*`), remaining item art (`#`), and transparency (`.`). The builder checks the selected item, occupied silhouette, and swatched effect pixels before modifying its private layer.
 
 ## Native tests are not gameplay tests
 

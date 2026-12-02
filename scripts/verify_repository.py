@@ -42,6 +42,7 @@ import patch_native_player_v129 as jump_wrist
 import patch_native_player_v130 as block_mask
 import patch_native_player_v131 as hidden_body
 import patch_native_player_v132 as playback
+import patch_native_player_v135 as arcs
 import patch_native_player_v134 as travel
 import patch_native_player_v133 as shortcuts
 R=Path(__file__).resolve().parents[1]
@@ -49,7 +50,7 @@ H=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 EXPECTED={
   'baselines/previous-v87.wasm':'0c47dc29fec0446fa5e8',
   'baselines/previous-v88.wasm':'12e3640b5f08041ed6fc',
-  'game/Build/WebGL.wasm':'557f2cdc90ec69de',
+  'game/Build/WebGL.wasm':'687eebf925e7ef46',
   'game/Build/WebGL.data':'4f5ca8b0a0fa4fc894ae',
 }
 for name,prefix in EXPECTED.items():
@@ -398,16 +399,31 @@ v133_bodies=tail.v89.code_bodies(v133_sections[10])
 assert len(v133_bodies)==len(v132_bodies)
 assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v132_bodies,v133_bodies)) if a!=b]==sorted([shortcuts.UPDATE, shortcuts.MOVE, shortcuts.ATTACK, shortcuts.FIXED])
 print('PASS v133 changes only the preview input and movement functions')
-active_native=(R/'game/Build/WebGL.wasm').read_bytes()
-assert active_native==travel.build(v133_native)
-active_sections=dict(tail.v89.sections(active_native))
-assert active_sections.keys()==v133_sections.keys()
-assert all(active_sections[sid]==v133_sections[sid] for sid in v133_sections if sid not in (6,7,10))
-active_bodies=tail.v89.code_bodies(active_sections[10])
-assert len(active_bodies)==len(v133_bodies)
-assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v133_bodies,active_bodies)) if a!=b]==[travel.BUILDER,travel.BUTTON_PRESS,shortcuts.FIXED]
+v134_native=travel.build(v133_native)
+v134_sections=dict(tail.v89.sections(v134_native))
+assert v134_sections.keys()==v133_sections.keys()
+assert all(v134_sections[sid]==v133_sections[sid] for sid in v133_sections if sid not in (6,7,10))
+v134_bodies=tail.v89.code_bodies(v134_sections[10])
+assert len(v134_bodies)==len(v133_bodies)
+assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v133_bodies,v134_bodies)) if a!=b]==[travel.BUILDER,travel.BUTTON_PRESS,shortcuts.FIXED]
 print('PASS v134 changes only the atlas capture, Button.Press and preview FixedUpdate')
-m=json.loads((R/'game/MUTTS-v134-Build-Manifest.json').read_text())
+active_native=(R/'game/Build/WebGL.wasm').read_bytes()
+assert active_native==arcs.build(v134_native)
+active_sections=dict(tail.v89.sections(active_native))
+assert active_sections.keys()==(v134_sections.keys() | {12})
+assert all(active_sections[sid]==v134_sections[sid] for sid in v134_sections if sid not in (3,10,11))
+old_segments, old_data = tail.v89.ul(v134_sections[11], 0)
+segments, data = tail.v89.ul(active_sections[11], 0)
+assert segments==old_segments+1 and active_sections[12]==tail.v89.uleb(segments)
+assert active_sections[11][data:].startswith(v134_sections[11][old_data:])
+active_bodies=tail.v89.code_bodies(active_sections[10])
+assert len(active_bodies)==len(v134_bodies)+2
+assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v134_bodies,active_bodies)) if a!=b]==[travel.BUILDER]
+print('PASS v135 adds the Slash mask routines and changes only CharacterBuilder.Rebuild')
+m=json.loads((R/'game/MUTTS-v135-Build-Manifest.json').read_text())
+v134=json.loads((R/'game/MUTTS-v134-Build-Manifest.json').read_text())
+assert m['sourceV134PlayerWasmSHA256']==tail.sha256(v134_native)==v134['newNativeWasmSHA256']
+assert m['slashCatalogueSHA256']==H(arcs.MASKS) and m['slashArcHelperSHA256']==H(arcs.HELPER)
 v133=json.loads((R/'game/MUTTS-v133-Build-Manifest.json').read_text())
 assert m['sourceV133PlayerWasmSHA256']==tail.sha256(v133_native)==v133['newNativeWasmSHA256']
 v132=json.loads((R/'game/MUTTS-v132-Build-Manifest.json').read_text())
@@ -533,5 +549,5 @@ assert (R/'game/Changelog.txt').read_text().startswith(title)
 # Imported traces retain their original producer identity.
 for f in (R/'diagnostics/v88').glob('PixelHero-v88-IdleAutoHandTrace*.json'):
  assert json.loads(f.read_text())['result']['build']=='Pixel Hero Maker [v.88]'
-print('PASS v134 Web manifest, product titles, source references, and diagnostics')
+print('PASS v135 Web manifest, product titles, source references, and diagnostics')
 print('NOTE: no browser gameplay testing performed by this script')

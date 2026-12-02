@@ -1,5 +1,13 @@
 # Animation correction evidence
 
+## v.135 Slash arcs on swatched weapons and firearms
+
+In v.134 the item swatch tinted the third Slash frame’s arc on 94 Weapons and 20 Firearms. The reviewed masks distinguish the swing from item highlights by comparison with the item’s other poses. The Scythe, for example, has 95 arc pixels and 10 white highlights on the blade. The builder applies each mask to the swatched item’s private copy before compositing. [Reviewed source tiles](../../prototype/slash_masks_v135.json)
+
+- On the default Human, a local Unity session selected all 104 Weapons, all 23 Firearms, and the Empty control for each slot at swatches 4 and 19. Complete preview textures and animation PNGs matched v.134 at every pixel outside the reviewed masks. All 8,308 arc pixels across the affected items became opaque white at each swatch. The three previously corrected weapons and ten items without arcs matched the complete baseline.
+- A further 28 selections combined Furry, Angel, Hellsing, Blue Shield, Cape and Small Backpack with Scythe, Executioner, SVD or 2-Shotgun. At the arc sites, each result matched the same layered outfit with the original white item swatch in v.134. The rest of each sheet matched the baseline with the selected swatch.
+- Pressing S in Chromium produced the expected on-screen Slash 3 pixels for Scythe, Bolt, Lightstaff Red and SVD on layered outfits. The animation button downloads matched that frame. The cached Weapon or Firearm source array matched v.134 byte for byte for all four selections, including after export.
+
 ## v.133 keyboard and touch shortcuts
 
 The original Controls object in the Unity preview panel supplies the desktop shortcut legend. On narrow screens and short touch displays the same shortcuts appear as larger buttons below the canvas. The original character controller consumes press, hold and release input from both devices. E plays the existing Heal effect. Holding Shift with a direction selects Run. Jump uses the original vertical physics while the renderer keeps the character's root over the shadow.

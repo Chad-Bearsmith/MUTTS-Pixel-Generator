@@ -1,4 +1,4 @@
-MUTTS Pixel Generator [v.134]
+MUTTS Pixel Generator [v.135]
 
 Click the character to use the animation keys shown at the left. Press and
 hold Left or Right to walk, add Shift to run, or hold Down and a direction
@@ -17,7 +17,8 @@ Enter or Space to activate it.
 Play on GitHub Pages at https://chad-bearsmith.github.io/MUTTS-Pixel-Generator/.
 
 Export Animation saves the full 576 x 928 transparent animation atlas as
-SpriteSheet-Animation.png. Export saves the first idle frame as SpriteSheet.png.
+SpriteSheet-Animation.png. Slash arcs stay white when you recolor the item.
+Export saves the first idle frame as SpriteSheet.png.
 
 Alien Armor hides conflicting Body tail pixels for Fire Lizard, Lizard, Merman, Furry,
 and Werewolf with or without a firearm. With a firearm equipped, the hand

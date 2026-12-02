@@ -1,3 +1,6 @@
+MUTTS Pixel Generator [v.135] — White slash arcs
+- Keep the third Slash frame’s swing arc white on 94 more Weapons and 20 Firearms in preview and animation export. Item highlights keep the selected swatch.
+
 MUTTS Pixel Generator [v.134] — Preview movement and animation atlas export
 - Walk, run, crawl and jump within the preview. Reset returns the default Human to the shadow.
 - Use Export Animation to download the equipped character’s full transparent 576 × 928 atlas.
