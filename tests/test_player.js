@@ -41,7 +41,7 @@ async function testStartup(index, build, userAgent = '') {
     const settle = () => new Promise(resolve => setImmediate(resolve));
     await settle();
     assert.equal(canvas.style.visibility, 'hidden');
-    if (build !== 136) {
+    if (build !== 137) {
         assert.equal(connected, false);
         assert.equal(loadingBar.style.display, 'none');
         assert.match(warning.children[0].textContent, /Refresh the page/);
@@ -63,13 +63,13 @@ async function testStartup(index, build, userAgent = '') {
 async function main() {
     const index = source('index.html');
     const scripts = [...index.matchAll(/<script src="([^"]+)"><\/script>/g)].map(match => match[1]);
-    const release = '?build=136';
+    const release = '?build=137';
     assert.deepEqual(scripts, ['offline-ui.js', 'mutts-static-idle.js', 'mutts-sprite-atlas.js', 'mutts-randomize.js'].map(name => name + release));
-    assert(index.includes('<title>MUTTS Pixel Generator [v.136]</title>'));
-    for (const asset of ['WebGL.loader.js', 'WebGL.framework.js', 'WebGL.wasm', 'WebGL-v136.data']) assert(index.includes('/' + asset + release));
-    await testStartup(index, 135);
+    assert(index.includes('<title>MUTTS Pixel Generator [v.137]</title>'));
+    for (const asset of ['WebGL.loader.js', 'WebGL.framework.js', 'WebGL.wasm', 'WebGL-v137.data']) assert(index.includes('/' + asset + release));
     await testStartup(index, 136);
-    await testStartup(index, 136, 'Android');
+    await testStartup(index, 137);
+    await testStartup(index, 137, 'Android');
     assert(!index.includes('<button'));
     assert.deepEqual([...index.matchAll(/<canvas id="([^"]+)"/g)].map(match => match[1]), ['unity-canvas']);
     assert(index.includes("form-action 'none'"));
@@ -164,28 +164,28 @@ async function main() {
         document.currentScript = { src: new URL(name, location.href).href };
         vm.runInContext(source(name.split('?')[0]), sandbox, { filename: name });
     }
-    assert.equal(window.MUTTSRandomize.build, 136);
+    assert.equal(window.MUTTSRandomize.build, 137);
     let tabHandled = false;
     windowEvents.get('keydown')({ key: 'Tab', stopImmediatePropagation() { tabHandled = true; } });
     assert(tabHandled, 'Unity cannot capture browser Tab navigation');
 
-    await window.fetch('Build/WebGL-v136.data' + release, { headers: { 'X-Test': 'private' } });
+    await window.fetch('Build/WebGL-v137.data' + release, { headers: { 'X-Test': 'private' } });
     const xhr = new XHR();
     xhr.open('HEAD', 'Build/WebGL.wasm' + release);
     xhr.withCredentials = true;
     xhr.send();
     assert.equal(xhr.withCredentials, false);
-    for (const target of ['https://other.test/', 'Build/WebGL-v136.data?token=example', 'Build/WebGL-v136.data?build=135', 'Build/WebGL.data' + release, 'Build/WebGL-v136.data', './index.html']) {
+    for (const target of ['https://other.test/', 'Build/WebGL-v137.data?token=example', 'Build/WebGL-v137.data?build=136', 'Build/WebGL.data' + release, 'Build/WebGL-v137.data', './index.html']) {
         await assert.rejects(window.fetch(target));
         assert.throws(() => xhr.open('GET', target));
     }
-    await assert.rejects(window.fetch('Build/WebGL-v136.data' + release, { method: 'POST', body: 'test' }));
+    await assert.rejects(window.fetch('Build/WebGL-v137.data' + release, { method: 'POST', body: 'test' }));
     assert.throws(() => xhr.send('test'));
     assert.throws(() => xhr.setRequestHeader('X-Test', 'private'));
     assert.equal(window.open('https://other.test/'), null);
     assert.equal(navigator.sendBeacon('https://other.test/', 'test'), false);
     assert.deepEqual(requests, [
-        { method: 'GET', url: location.href + 'Build/WebGL-v136.data' + release },
+        { method: 'GET', url: location.href + 'Build/WebGL-v137.data' + release },
         { method: 'HEAD', url: location.href + 'Build/WebGL.wasm' + release },
     ]);
     let blocked = false;

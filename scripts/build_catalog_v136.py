@@ -6,6 +6,7 @@ from ctypes.util import find_library
 import hashlib
 import io
 import json
+import re
 from pathlib import Path
 import struct
 import tarfile
@@ -143,7 +144,28 @@ class Bundle:
         return (header.ljust(header_end, b'\0') + compressed).ljust(data_start, b'\0') + self.output
 
 
-def extend_collection(bundle, offset, size, catalog, textures):
+def item_sort_key(texture):
+    # Unity removes equipment tags and spaces camel-case names for display.
+    label = re.sub(r'\[\w+\]', '', texture)
+    label = re.sub(r'([a-z])([A-Z])', r'\1 \2', label).strip().casefold()
+    # The original Crossbow texture starts with a Cyrillic capital Es.
+    label = label.replace('с', 'c')
+    return tuple(int(part) if i % 2 else part
+                 for i, part in enumerate(re.split(r'(\d+)', label)))
+
+
+def resource_texture_offsets(bundle):
+    offset, size, _, _ = next(entry for entry in bundle.files if entry[3] == b'resources.assets')
+    header = bundle.read(offset, 22240)
+    _, file_size, data = struct.unpack_from('>IQQ', header, 20)
+    count, = struct.unpack_from('<I', header, 448)
+    assert (size, data, count) == (file_size, len(header), 901)
+    return {key: offset + data + start
+            for key, start, _, kind in struct.iter_unpack('<qqIi', header[452:452 + 24 * count])
+            if kind == 0}  # Texture2D in resources.assets
+
+
+def extend_collection(bundle, offset, size, catalog, textures, alphabetize=False):
     # Pinned Unity 2021 serialized file. Its existing object IDs and offsets
     # relative to the data section stay fixed, including all cross-file links.
     header = bytearray(bundle.read(offset, 12112))
@@ -167,6 +189,22 @@ def extend_collection(bundle, offset, size, catalog, textures):
     assert template[4:11] == b'DarkElf' and tex_size == 12 + 88 + SIZE + 16
     settings = template[12:100]
     trailer = bundle.read(offset + data + tex_start + tex_size - 16, 16)
+    added_names = {}
+    if alphabetize:
+        locations = {
+            0: {key: offset + data + obj[0] for key, obj in objects.items() if obj[2] == tex_type},
+            4: resource_texture_offsets(bundle),
+        }
+
+        def reference_sort_key(reference):
+            if reference in added_names:
+                return item_sort_key(added_names[reference])
+            file_id, key = reference
+            pointer = locations[file_id][key]
+            length, = struct.unpack('<I', bundle.read(pointer, 4))
+            assert 0 < length < 256
+            return item_sort_key(bundle.read(pointer + 4, length).decode('utf8'))
+
     pos = 52
     updated = bytearray(collection[:pos])
     additions = bytearray()
@@ -188,7 +226,7 @@ def extend_collection(bundle, offset, size, catalog, textures):
         count, = struct.unpack_from('<I', collection, pos)
         names = catalog.get(layer, {})
         updated.extend(struct.pack('<I', count + len(names)))
-        updated.extend(collection[pos + 4:pos + 4 + count * 12])
+        references = list(struct.iter_unpack('<iq', collection[pos + 4:pos + 4 + count * 12]))
         pos += 4 + count * 12
         for name in names:
             key = object_count + len(entries) // 24 + 1
@@ -196,7 +234,14 @@ def extend_collection(bundle, offset, size, catalog, textures):
             content = (struct.pack('<I', len(text)) + text.ljust(align(len(text), 4), b'\0') +
                        settings + textures[layer, name] + trailer)
             entries.extend(struct.pack('<qqIi', key, append_object(content), len(content), tex_type))
-            updated.extend(struct.pack('<iq', 0, key))
+            references.append((0, key))
+            added_names[0, key] = name
+        if alphabetize:
+            # Sort the references themselves, so Unity creates both icons and
+            # selection callbacks from the same order. Empty is added by Unity.
+            references.sort(key=reference_sort_key)
+        for reference in references:
+            updated.extend(struct.pack('<iq', *reference))
     updated.extend(collection[pos:])
     struct.pack_into('<qI', header, record + 8, append_object(updated), len(updated))
     struct.pack_into('<I', header, count_at, object_count + len(entries) // 24)
@@ -210,7 +255,7 @@ def extend_collection(bundle, offset, size, catalog, textures):
     return new_size
 
 
-def build(package):
+def build(package, *, alphabetize=False):
     original = BASE.read_bytes()
     assert hashlib.sha256(original).hexdigest() == BASE_HASH
     header_size, = struct.unpack_from('<I', original, 16)
@@ -227,7 +272,7 @@ def build(package):
             updated, new_offset = [], 0
             for start, length, flags, entry in bundle.files:
                 if entry == b'sharedassets0.assets':
-                    length = extend_collection(bundle, start, length, catalog, textures)
+                    length = extend_collection(bundle, start, length, catalog, textures, alphabetize)
                 else:
                     bundle.copy(start, length)
                 updated.append((new_offset, length, flags, entry))
@@ -245,6 +290,9 @@ def build(package):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('package', type=Path)
-    parser.add_argument('--output', type=Path, default=ROOT / 'game/Build/WebGL-v136.data')
+    parser.add_argument('--alphabetize', action='store_true', help='build the v137 menu order')
+    parser.add_argument('--output', type=Path)
     args = parser.parse_args()
-    args.output.write_bytes(build(args.package))
+    version = 137 if args.alphabetize else 136
+    output = args.output or ROOT / f'game/Build/WebGL-v{version}.data'
+    output.write_bytes(build(args.package, alphabetize=args.alphabetize))

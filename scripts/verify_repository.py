@@ -429,7 +429,10 @@ v136_bodies = tail.v89.code_bodies(v136_sections[10])
 assert len(v136_bodies) == len(active_bodies) + 2
 assert [i + tail.v89.DEF_FUNCS for i, (a, b) in enumerate(zip(active_bodies, v136_bodies)) if a != b] == [
     travel.BUILDER, body_mask.TAIL, len(active_bodies) - 1 + tail.v89.DEF_FUNCS]
-m=json.loads((R/'game/MUTTS-v136-Build-Manifest.json').read_text())
+v136_manifest=json.loads((R/'game/MUTTS-v136-Build-Manifest.json').read_text())
+m=json.loads((R/'game/MUTTS-v137-Build-Manifest.json').read_text())
+assert m['newNativeWasmSHA256'] == v136_manifest['newNativeWasmSHA256']
+assert m['v4Inputs'] == v136_manifest['v4Inputs']
 assert m['sourceV135PlayerWasmSHA256'] == tail.sha256(v135_native)
 assert m['v4Inputs'] == {name:H(R/'prototype'/name) for name in (
     'catalog_v136.json','body_pixels_v136.json','slash_masks_v136.json',
@@ -543,7 +546,7 @@ assert m['sourceV97PlayerWasmSHA256']==tail.sha256(v97_native)==v97['newNativeWa
 assert m['sourceV96PlayerWasmSHA256']==tail.sha256(v96_native)==v96['newNativeWasmSHA256']
 assert m['sourceV95PlayerWasmSHA256']==tail.sha256(v95_native)==v95['newNativeWasmSHA256']
 assert m['sourceV94PlayerWasmSHA256']==tail.sha256(v94_native)==v94['newNativeWasmSHA256']
-assert set(m['unityAssets']) == {'Build/WebGL-v136.data', 'Build/WebGL.wasm', 'Build/WebGL.loader.js', 'Build/WebGL.framework.js'}
+assert set(m['unityAssets']) == {'Build/WebGL-v137.data', 'Build/WebGL.wasm', 'Build/WebGL.loader.js', 'Build/WebGL.framework.js'}
 for asset in ('Build/WebGL.loader.js', 'Build/WebGL.framework.js'):
  assert m['unityAssets'][asset] == v92['unityAssets'][asset]
 assert H(R/'game/Build/WebGL.data') == v92['unityAssets']['Build/WebGL.data']
@@ -566,5 +569,5 @@ assert (R/'game/Changelog.txt').read_text().startswith(title)
 # Imported traces retain their original producer identity.
 for f in (R/'diagnostics/v88').glob('PixelHero-v88-IdleAutoHandTrace*.json'):
  assert json.loads(f.read_text())['result']['build']=='Pixel Hero Maker [v.88]'
-print('PASS v136 Web manifest, product titles, source references, and diagnostics')
+print('PASS v137 Web manifest, product titles, source references, and diagnostics')
 print('NOTE: no browser gameplay testing performed by this script')

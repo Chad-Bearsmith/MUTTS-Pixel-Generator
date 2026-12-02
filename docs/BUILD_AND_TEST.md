@@ -179,3 +179,7 @@ python tests/test_preview_browser.py --chromium /path/to/chromium
 The Body repair targets are cells where the v4 Body artwork supplies an opaque pixel, the original Body is transparent and the original Arms cover it. The helper uses a matching color from the selected Body after swatching. The builder runs it after the earlier repairs, on its private Body copy with a firearm equipped and the non-Alien armor gate active. Drakosha has a separate Alien mask. Its spans mark the tail extending beyond the corresponding Human, Orc, Teddy and Froggy body silhouettes. Weapon masks protect only the third Slash frame. Loon Stuff keeps both white weapon highlights outside its 92-pixel effect.
 
 A source-built replacement still needs the 21 firearms absent from this package, the remaining MUTTS-only equipment, native correction parity, WebGL downloads and the custom controls. The package targets Unity 2022.3 and the existing player assets identify Unity 2021.3.45f1. A migration can use these exported atlases and the browser tests as reference outputs.
+
+## v.137 item order
+
+Add `--alphabetize` to the v4 catalog build command to generate `Build/WebGL-v137.data`. The builder sorts Texture2D references within each category using Unity's display names and numeric ordering. Unity adds Empty and builds the dropdown labels and icons from these references. The v.136 WebAssembly and sprite pixels are shared by both versions.

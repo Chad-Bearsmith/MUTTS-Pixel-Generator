@@ -1,4 +1,4 @@
-MUTTS Pixel Generator [v.136]
+MUTTS Pixel Generator [v.137]
 
 Click the character to use the animation keys shown at the left. Press and
 hold Left or Right to walk, add Shift to run, or hold Down and a direction

@@ -1,3 +1,6 @@
+MUTTS Pixel Generator [v.137] — Alphabetical item menus
+- Sort each equipment list by display name, with Empty first and numbered variants in natural order.
+
 MUTTS Pixel Generator [v.136] — Expanded character and equipment catalog
 - Add Froggy, Teddy and Drakosha, 18 armor sets, 18 helmets and 12 melee weapons to the Unity selectors and Randomize.
 - Keep the new weapons’ Slash effects white across swatches. Hide Drakosha’s Body tail under Alien Armor and fill source-confirmed gaps on five existing armed bodies.
