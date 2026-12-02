@@ -29,7 +29,9 @@ jobs:
       - name: Stage playable web assets
         run: |
           mkdir public
-          cp -R game/Build game/TemplateData public/
+          mkdir public/Build
+          cp game/Build/WebGL-v136.data game/Build/WebGL.wasm game/Build/WebGL.{framework,loader}.js public/Build/
+          cp -R game/TemplateData public/
           cp game/index.html game/offline-ui.js game/mutts-static-idle.js \
             game/mutts-sprite-atlas.js game/mutts-randomize.js game/mutts-static-idle.css public/
       - uses: actions/upload-pages-artifact@v3

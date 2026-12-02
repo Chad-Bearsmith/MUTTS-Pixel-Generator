@@ -42,6 +42,7 @@ import patch_native_player_v129 as jump_wrist
 import patch_native_player_v130 as block_mask
 import patch_native_player_v131 as hidden_body
 import patch_native_player_v132 as playback
+import patch_native_player_v136 as catalog_v4
 import patch_native_player_v135 as arcs
 import patch_native_player_v134 as travel
 import patch_native_player_v133 as shortcuts
@@ -50,7 +51,7 @@ H=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 EXPECTED={
   'baselines/previous-v87.wasm':'0c47dc29fec0446fa5e8',
   'baselines/previous-v88.wasm':'12e3640b5f08041ed6fc',
-  'game/Build/WebGL.wasm':'687eebf925e7ef46',
+  'game/Build/WebGL.wasm':'7cbac63a79de5c75',
   'game/Build/WebGL.data':'4f5ca8b0a0fa4fc894ae',
 }
 for name,prefix in EXPECTED.items():
@@ -408,8 +409,8 @@ assert len(v134_bodies)==len(v133_bodies)
 assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v133_bodies,v134_bodies)) if a!=b]==[travel.BUILDER,travel.BUTTON_PRESS,shortcuts.FIXED]
 print('PASS v134 changes only the atlas capture, Button.Press and preview FixedUpdate')
 active_native=(R/'game/Build/WebGL.wasm').read_bytes()
-assert active_native==arcs.build(v134_native)
-active_sections=dict(tail.v89.sections(active_native))
+v135_native=arcs.build(v134_native)
+active_sections=dict(tail.v89.sections(v135_native))
 assert active_sections.keys()==(v134_sections.keys() | {12})
 assert all(active_sections[sid]==v134_sections[sid] for sid in v134_sections if sid not in (3,10,11))
 old_segments, old_data = tail.v89.ul(v134_sections[11], 0)
@@ -420,7 +421,20 @@ active_bodies=tail.v89.code_bodies(active_sections[10])
 assert len(active_bodies)==len(v134_bodies)+2
 assert [i+tail.v89.DEF_FUNCS for i,(a,b) in enumerate(zip(v134_bodies,active_bodies)) if a!=b]==[travel.BUILDER]
 print('PASS v135 adds the Slash mask routines and changes only CharacterBuilder.Rebuild')
-m=json.loads((R/'game/MUTTS-v135-Build-Manifest.json').read_text())
+assert active_native == catalog_v4.build(v135_native)
+v136_sections = dict(tail.v89.sections(active_native))
+assert v136_sections.keys() == active_sections.keys()
+assert all(v136_sections[i] == active_sections[i] for i in active_sections if i not in (3, 10, 11))
+v136_bodies = tail.v89.code_bodies(v136_sections[10])
+assert len(v136_bodies) == len(active_bodies) + 2
+assert [i + tail.v89.DEF_FUNCS for i, (a, b) in enumerate(zip(active_bodies, v136_bodies)) if a != b] == [
+    travel.BUILDER, body_mask.TAIL, len(active_bodies) - 1 + tail.v89.DEF_FUNCS]
+m=json.loads((R/'game/MUTTS-v136-Build-Manifest.json').read_text())
+assert m['sourceV135PlayerWasmSHA256'] == tail.sha256(v135_native)
+assert m['v4Inputs'] == {name:H(R/'prototype'/name) for name in (
+    'catalog_v136.json','body_pixels_v136.json','slash_masks_v136.json',
+    'native_drakosha_v136.wasm','native_joins_v136.wasm')}
+print('PASS v136 touches only the builder, Body mask gate and Slash catalogue dispatcher')
 v134=json.loads((R/'game/MUTTS-v134-Build-Manifest.json').read_text())
 assert m['sourceV134PlayerWasmSHA256']==tail.sha256(v134_native)==v134['newNativeWasmSHA256']
 assert m['slashCatalogueSHA256']==H(arcs.MASKS) and m['slashArcHelperSHA256']==H(arcs.HELPER)
@@ -529,7 +543,10 @@ assert m['sourceV97PlayerWasmSHA256']==tail.sha256(v97_native)==v97['newNativeWa
 assert m['sourceV96PlayerWasmSHA256']==tail.sha256(v96_native)==v96['newNativeWasmSHA256']
 assert m['sourceV95PlayerWasmSHA256']==tail.sha256(v95_native)==v95['newNativeWasmSHA256']
 assert m['sourceV94PlayerWasmSHA256']==tail.sha256(v94_native)==v94['newNativeWasmSHA256']
-assert {n:h for n,h in m['unityAssets'].items() if n!='Build/WebGL.wasm'}=={n:h for n,h in v92['unityAssets'].items() if n!='Build/WebGL.wasm'}
+assert set(m['unityAssets']) == {'Build/WebGL-v136.data', 'Build/WebGL.wasm', 'Build/WebGL.loader.js', 'Build/WebGL.framework.js'}
+for asset in ('Build/WebGL.loader.js', 'Build/WebGL.framework.js'):
+ assert m['unityAssets'][asset] == v92['unityAssets'][asset]
+assert H(R/'game/Build/WebGL.data') == v92['unityAssets']['Build/WebGL.data']
 assert m['sourceV92PlayerWasmSHA256']==v92['newNativeWasmSHA256']==tail.sha256(v92_native)
 assert m['underlayHelperWasmSHA256']==H(backpack.UNDERLAY_HELPER)
 assert m['handFallbackWasmSHA256']==H(hand_fallback.HELPER)
@@ -549,5 +566,5 @@ assert (R/'game/Changelog.txt').read_text().startswith(title)
 # Imported traces retain their original producer identity.
 for f in (R/'diagnostics/v88').glob('PixelHero-v88-IdleAutoHandTrace*.json'):
  assert json.loads(f.read_text())['result']['build']=='Pixel Hero Maker [v.88]'
-print('PASS v135 Web manifest, product titles, source references, and diagnostics')
+print('PASS v136 Web manifest, product titles, source references, and diagnostics')
 print('NOTE: no browser gameplay testing performed by this script')

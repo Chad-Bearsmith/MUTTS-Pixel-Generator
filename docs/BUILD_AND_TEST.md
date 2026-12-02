@@ -22,7 +22,7 @@ On Windows, run these from the project root in PowerShell with `py` or `python` 
 
 ## Native helper rebuild (only when deliberately modifying its C source)
 
-Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.135.
+Without the later compile flags, `prototype/native_underlay_v89.c` builds the historical helper represented by `prototype/native_underlay_v89.wasm`. Use the current player commands below for v.136.
 
 Example toolchain commands (Linux/macOS compatible shell, adjust for your Clang installation):
 
@@ -69,7 +69,7 @@ zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -W
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_jump_wrist_v129.wasm prototype/native_jump_wrist_v129.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_block_mask_v130.wasm prototype/native_block_mask_v130.c
 zig cc --target=wasm32-freestanding -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--import-memory -Wl,--strip-all -o prototype/native_slash_v135.wasm prototype/native_slash_v135.c
-python scripts/patch_native_player_v135.py
+python scripts/patch_native_player_v136.py
 python scripts/verify_repository.py
 python scripts/run_tests.py --full
 ```
@@ -161,3 +161,21 @@ git worktree add --detach ../mutts-v103-archive archive/v103-pre-cleanup
 ```
 
 In v.108 the loading bar stays up until the Unity player draws the character after editor initialization. Check a fresh launch on desktop and mobile for a direct transition to the editor.
+
+## v.136 catalog and native corrections
+
+The player loads `Build/WebGL-v136.data`. Its source is the pinned `Build/WebGL.data` plus 80 reviewed Texture2D objects and an expanded SpriteCollection. Each source sheet has a bottom-up RGBA32 digest in `prototype/catalog_v136.json`. The generator copies just those image pixels from a privately supplied v4 package. The original player’s other Unity files and existing texture references keep their contents.
+
+To reproduce the compiled data, use Python with Pillow and the system LZ4 library. The helper rebuild uses Zig 0.14.1.
+
+```sh
+python scripts/build_catalog_v136.py "/path/to/Pixel Hero Maker v.4.0.unitypackage"
+python scripts/patch_native_player_v136.py --zig /path/to/zig
+python scripts/verify_repository.py
+python scripts/run_tests.py --full
+python tests/test_preview_browser.py --chromium /path/to/chromium
+```
+
+The Body repair targets are cells where the v4 Body artwork supplies an opaque pixel, the original Body is transparent and the original Arms cover it. The helper uses a matching color from the selected Body after swatching. The builder runs it after the earlier repairs, on its private Body copy with a firearm equipped and the non-Alien armor gate active. Drakosha has a separate Alien mask. Its spans mark the tail extending beyond the corresponding Human, Orc, Teddy and Froggy body silhouettes. Weapon masks protect only the third Slash frame. Loon Stuff keeps both white weapon highlights outside its 92-pixel effect.
+
+A source-built replacement still needs the 21 firearms absent from this package, the remaining MUTTS-only equipment, native correction parity, WebGL downloads and the custom controls. The package targets Unity 2022.3 and the existing player assets identify Unity 2021.3.45f1. A migration can use these exported atlases and the browser tests as reference outputs.

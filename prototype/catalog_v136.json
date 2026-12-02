@@ -1,0 +1,102 @@
+{
+  "Body": {
+    "Drakosha": "7270f29c94ac82ae73465fbe6f6dc0aec044fa75a768b232c4cd6dbc56446425",
+    "Froggy": "1bc7e64bdc1420f8a3761de9d4a6ea62c945a16be94278d9accac4ae30bd7bb7",
+    "Teddy": "6d9b46ed3c03d6034e06fdd018bd3a120d7ce581c0690fb48051dececf29ded8"
+  },
+  "Arms": {
+    "Drakosha": "8e95bb857767e05230a6c1214f6c91b93f49e7750e59326eb30ad7c7e5bfeb43",
+    "Froggy": "e751fa6dee0d70e08bb8bcd1d7d91c1c890ff61dc7baabaedf33b6b62d9ce878",
+    "Teddy": "fd40411e169fa77f75d42c0e3bdd69d3bfb56b8b937d96d194fc81640de9cf70"
+  },
+  "Head": {
+    "Drakosha": "65403a8e3f00b9eb0f68a559eaf5f93bc4f7a6a8a416636a797855477db0b360",
+    "Froggy": "e13efe6b2f56835ecf2f190e56e46ee32c21c5225060d521e021aacd8011c712",
+    "Teddy": "3ea6947e869f14787ba35e262f5c48c4d8fc260889ae13af14a4c44561340ec7"
+  },
+  "Eyes": {
+    "Drakosha": "b257d13f0bc5f101dd15a94f0359a1a4bb9a4956507ec6ac3b514db2ed724a50",
+    "Froggy": "e27a805a20130ea20f9c6b8d69f126df40e57a55c5f69d6b5b8650548b4d5020",
+    "Teddy": "451fc4032727deb48e97bb5659ebd8e17ad7f48aa66428e31bf58a37ce48a50d"
+  },
+  "Ears": {
+    "Teddy": "28735f46d0ea6c296320d4c230539b1d837fb7e607e3e6bb473ad77f4e704f10"
+  },
+  "Horns": {
+    "Drakosha": "992ea73a8d3abd562231a90d5943760bbee2fdaa8d2a185e0ac12968b26c6ea7"
+  },
+  "Armor": {
+    "Arabian": "54667e4b3046d6e70b7f3e24f19cc3362762574f69948bf89b3a6d391f3c61fd",
+    "BulletHeadArmor": "87cd8e33783b42f6177d680a560ec6270aee9c61adbe11e6d4ae04345deace40",
+    "CavalrymanArmor": "58a6856b0c7296a29b034627d8a75e7efa512701d5fe3e3f02d7cf2aa7c0f97b",
+    "ConeKnightArmor": "e12813de1f2eddd2427baf907b14d6df754bee8b1e66758f8e0d9ed4d45b24d2",
+    "CrossKnight": "d68e6ff14cbd29ef707819339cb8dd18a1b4f06c182883bcf5e6a0095e9d5abd",
+    "DarkKnight": "8c428e2bcb99942b51183a2dc755eb10a7906121f596beb44738464af9499831",
+    "DarkNecromant": "efab8a042d2ab86d095f2451c0d3c950872fb3d4880380fdbf49c8a87dc0db6e",
+    "DwarfTunic": "840f35497369fbf7b3a12b9497d80f2a30912e98ee571ba925ac3bac741bee8f",
+    "FireWarriorArmor": "7fe38a226e48ec4130a0f5622a8635e75f1b165930a89949eca8b5fd69254469",
+    "Griffin": "560e5547f98c6f41fce33a6e88ab9c6370dc378b8a858840724078d8c88b2a6c",
+    "KawaiiArmor": "715d083fe648c6ddb4f138185dfb4db389e6e083508921f42c9263fc6b38c7b1",
+    "King": "677bcb1b425a83c2cfd402e91ed968896a35d2ac004393038c42974014ee52ee",
+    "LoonArmor": "d986fe232c2fd4ac77287e966bef5635bf45f878c2c1767fe9e8ebd44df94f26",
+    "Princess": "9c65084c040c8839fed7877992093b1aebc4fcf81f2f46c4f93198a91ff114cd",
+    "RocketArmour": "5c449d4b6be151a5021bb3d1597c790f20fb4beff5fc8d89887bf2555d27f41e",
+    "ShinobuTunic": "d976dff18dfb6208456a42a9cbeef10f4cc3f25eb6b04d5d0e1338d214a60c88",
+    "TournamentArmor": "93196acc2260583e3f7fa82ac3507f6d6e485c198bd6824deeb0b313352a0fe7",
+    "UncleSamTunic": "cddf190ec15df4e62b4b346bb4b9bb7d4ddfe302dd67bba6401f50591b35ef9c"
+  },
+  "Bracers": {
+    "Arabian": "3dcab510f5ac66b749a80092b87528652ff35ca0ca1131227baf717fbec890e8",
+    "BulletHeadArmor": "196b356853c6341122b2ef46a7c784f8c037a6e810e492effe1acbaa528d3c3a",
+    "CavalrymanArmor": "6d553dd020f248248f068d146268cce721c558005db674bb0e13ba072cad8431",
+    "ConeKnightArmor": "397086f55af4b5909f6789d1217e9545f48a553effa43f0c587a64440bb7d242",
+    "CrossKnight": "7b8bf793efad222c7e526b7fa248a158dcddaec64fc06ae74a8c5a32fd257fca",
+    "DarkKnight": "9e54590e36d5570447cdb305cf0012fd5f094a05a3bc407aa5253648fcfdfddd",
+    "DarkNecromant": "955905f8f808210f963bb8d34997eea776ea2f39b214f9c2de863551c7225066",
+    "FireWarriorArmor": "31977860a3f54c202edfc4763405995ce26792bb60e71e1aa544cfeb4589d443",
+    "Griffin": "3bdff4c6d72c0fd7ec479c66b4075c2c5e77149c03420e2797ec97e1ea1d2c01",
+    "KawaiiArmor": "c0aa42fe3379a1c3d2d507d528e0ed087f9839303442a4f47a0081faa10e9363",
+    "King": "6c81aeac59777e7b5199abbfba9aec7ca738e581a480e548aa698d4972514608",
+    "LoonArmor": "41067be3c88d4eed886c61f41d18657abaf184452b26465c09fc9a78463b60ee",
+    "Princess": "a87420a4bb559b18516f54171164a25bbd01f64388061896f2172a6bed5f57ff",
+    "RocketArmour": "0a96d15e2d68d629770d1e80afa6d1a59c8f2b6e88651bd2606e5045aaf243cb",
+    "ShinobuTunic": "b57c9d3fab094507fd32d43e471f43101022cd6c4aa073c600aa50b11ccea6e2",
+    "TournamentArmor": "110cc5a219df9a5913e25037398ccde464b1353c2caf81c6c8735c8c7b4e3da5",
+    "DwarfTunic": "6299d8c9179e267c814864dd08f0a2dcabba30a405322b98a171f4e85fc63c8f",
+    "UncleSamTunic": "fd30c67c0528ddeaaadd6331151aa077f88e6dd8b8fd3f4c40ed78c345eb8f83"
+  },
+  "Helmet": {
+    "Arabian": "22f9328129164d48b0e79f3b9fb3606bde60a845389547fe7ebdb52a49cdfb57",
+    "BulletHeadHelm": "a4fa1398966fcb6d6cc8b4dd7cc94414833ad59a31e8fd454e2f635d9ccd0c7a",
+    "CavalrymanHelmet": "332e0dd2d8c5a78b1e51aaca98a740d5d53ffbd2ebaa50aa70fa98baf59493b4",
+    "ConeKnightHelm": "05a629afbac35ef39cff30fbd6a2e94bfcacfd4cc9e90f209c4697cfe46dc505",
+    "CrossKnight": "70e5d4f36a63f62eae7652913ccbe0ec8067423618491012958bee7bae398ef1",
+    "DarkKnight": "8a63173f437ad5848c49f3806fcf58b408360e6bb896f8f36e93bc56a99ec536",
+    "DarkNecromant": "c9925e1c00486d9ecbe73a086b9696575b4b4895ec18bb86cb984b7d39071b17",
+    "DwarfHelm": "017da521670bcd19df21ad88fb974c36c0f0f6f79faf1ab73042b01b3291e89c",
+    "FireWarriorHelment": "4622684fce9425ee7c8d9c6615730f57ae0a1dcc7db945afac058295bfade812",
+    "Griffin": "2ad597aa3c5f0862e2170c3455c0c32f9b78fbcb0eebea64ba07529b861ad0b9",
+    "KawaiiCap": "13746838b56842ed41101e38ad6048f183508885ba9ec3da9bc4cad4f8a3beba",
+    "King": "6526867eb963cbbcb2bbfbbeec3bea66ec0b1dbf15833014baac37ab79fce18c",
+    "LoonHelment": "1166a41cc653e2e5c249f78a8202927b29ed3d3253fbe6cfa503ecf668d8a18b",
+    "Princess": "b296f0f98ccc15ee1ade4168af74abc14cf5932c06c83ee688c78e6e01043cb3",
+    "RocketHelment": "541bbea28394c89de95a4f1be65201f89fa5264afb9fecdc6463f757adae661e",
+    "ShinobuHat": "f34f42986a0ac6a35d3516299b06d421f58ce7261f288bf2ba5bc224dba91e2e",
+    "TournamentHelmet": "41de1d4528927b4e21b725fad3bd814208095e3691372698a5df134ab3ce9b18",
+    "UncleSamHelment": "555119fad83b2e0ee99d4074fa1e56f1b372d82903a75de651cfa15e58fc9974"
+  },
+  "Weapon": {
+    "BlackBroadsword": "13acfa65bce45db5e5b28072b0dcb3739952ae576f8ef23814fc0afeaa680931",
+    "FireSword": "f1ef5d7d7586d8b99fab334b24e911ff447b88eba4ca63c72fbfb1f78f03f170",
+    "KawaiiMace[H]": "877013450222c59ed05b894295877f24d10d45147b391844512430fb22dcefce",
+    "LargeDwarfHammer": "90c90446fb96a2ba5fad15a2f26325bd0fa99788dd033fe6928322fd8b8cbfc6",
+    "LoonStuff[H]": "5ddadab16661a8b6ef0d889c5d4e1ce826cbf6a3297922138328ceabe3b5a2b4",
+    "Punisher": "7cb8a8c2bca0a7e157f492a2024b75511de1b5038d0dd76ba822b3a8dd668f6d",
+    "SamStuff[H]": "1d68c2f23d45c96fa97ae6bd17d1809c2369f4fa4f1c2f4909ee532ac591b9de",
+    "ShinobuSword": "cbc6d9d82cedda43c10b83d498a3907877d61d20ba1c1ad1b73e0af5e0929b50",
+    "Slasher": "f7ae6617095bf63c02dbe24f22ab94a97e9a40789548989b96d51915765a0de5",
+    "SmallDwarfHammer": "8e4e4e18f3ad4bd734ca3c4d9d614506fca30fdc7017f9e63ab6506ea7979ebe",
+    "TournamentLance": "e576838f1efff4c44c5020e7e6a53caba4301413c0d7d1e01cc5dfdc6b6e7053",
+    "WingedStaff": "37a4ee0f1621e05370468d59a096e2f91e57d5020a4412bbb0adb057dd63b1cd"
+  }
+}

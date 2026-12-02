@@ -1,3 +1,7 @@
+MUTTS Pixel Generator [v.136] — Expanded character and equipment catalog
+- Add Froggy, Teddy and Drakosha, 18 armor sets, 18 helmets and 12 melee weapons to the Unity selectors and Randomize.
+- Keep the new weapons’ Slash effects white across swatches. Hide Drakosha’s Body tail under Alien Armor and fill source-confirmed gaps on five existing armed bodies.
+
 MUTTS Pixel Generator [v.135] — White slash arcs
 - Keep the third Slash frame’s swing arc white on 94 more Weapons and 20 Firearms in preview and animation export. Item highlights keep the selected swatch.
 

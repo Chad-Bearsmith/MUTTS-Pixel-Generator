@@ -14,8 +14,9 @@ MASKS = ROOT / 'prototype/slash_masks_v135.json'
 const = previous.previous.positive_i32
 
 
-def catalogue():
-    records = json.loads(MASKS.read_text())
+def catalogue(records=None):
+    if records is None:
+        records = json.loads(MASKS.read_text())
     table = bytearray()
     for category, label in enumerate(('Weapon', 'Firearm')):
         for item, tile in records[label].items():

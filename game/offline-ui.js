@@ -4,7 +4,7 @@
 
   // Use the release key from the packaged script URL, never the page URL.
   const release = new URL(document.currentScript.src, window.location.href).search;
-  const assetURLs = new Set(['WebGL.data', 'WebGL.wasm', 'WebGL.framework.js'].map(
+  const assetURLs = new Set(['WebGL-v136.data', 'WebGL.wasm', 'WebGL.framework.js'].map(
     file => new URL('Build/' + file + release, window.location.href).href
   ));
 
